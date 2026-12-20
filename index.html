@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Phổ điểm thi thử HK1 – Khối 5 | TH Yên Thủy</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<style>
+:root{
+  --bg:#060b16;--text:#f0f6ff;--muted:#9fb0c7;
+  --teal:#22d3ee;--teal2:#67e8f9;--violet:#c084fc;--amber:#fbbf24;--rose:#fb7185;--green:#34d399;
+  --pink:#f472b6;--blue:#60a5fa;--lime:#a3e635;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px);
+  --r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100dvh;
+  padding:calc(8px + var(--safe-top)) 12px calc(20px + var(--safe-bot));
+  line-height:1.45;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(ellipse 120% 80% at -5% -15%, rgba(34,211,238,.88) 0%, transparent 52%),
+    radial-gradient(ellipse 100% 75% at 105% -10%, rgba(251,191,36,.68) 0%, transparent 48%),
+    radial-gradient(ellipse 85% 62% at 100% 95%, rgba(244,114,182,.42) 0%, transparent 50%),
+    radial-gradient(ellipse 78% 58% at -8% 98%, rgba(167,139,250,.55) 0%, transparent 48%),
+    radial-gradient(ellipse 60% 48% at 55% 35%, rgba(96,165,250,.32) 0%, transparent 46%),
+    radial-gradient(ellipse 45% 40% at 30% 75%, rgba(52,211,153,.22) 0%, transparent 50%),
+    linear-gradient(168deg,#060b16 0%,#0c1528 28%,#152038 52%,#121a2e 76%,#060b16 100%);
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255,255,255,.04) 0%, transparent 25%),
+    radial-gradient(circle at 85% 60%, rgba(255,255,255,.03) 0%, transparent 22%);
+}
+.hero{
+  text-align:center;margin-bottom:14px;padding:18px 12px 16px;position:relative;
+  border-radius:24px;
+  background:
+    linear-gradient(165deg,rgba(255,255,255,.20) 0%,rgba(34,211,238,.10) 25%,rgba(167,139,250,.10) 60%,rgba(15,23,42,.35) 100%);
+  border:1px solid rgba(255,255,255,.35);border-top-color:rgba(255,255,255,.65);
+  box-shadow:
+    0 32px 64px rgba(0,0,0,.42),
+    0 0 48px rgba(34,211,238,.18),
+    0 0 80px rgba(192,132,252,.12),
+    inset 0 1px 0 rgba(255,255,255,.55),
+    inset 0 3px 0 rgba(255,255,255,.15);
+  backdrop-filter:blur(40px) saturate(200%);-webkit-backdrop-filter:blur(40px) saturate(200%);
+  overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255,255,255,.25) 0%, transparent 55%),
+    radial-gradient(circle at 20% 80%, rgba(34,211,238,.15) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(251,191,36,.12) 0%, transparent 35%);
+}
+.hero-badge{
+  position:relative;z-index:1;
+  display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  padding:6px 14px;border-radius:999px;margin-bottom:10px;
+  background:linear-gradient(135deg,rgba(34,211,238,.28),rgba(192,132,252,.22));
+  border:1px solid rgba(255,255,255,.35);color:var(--teal2);
+  box-shadow:0 8px 20px rgba(34,211,238,.2), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.hero-main{
+  position:relative;z-index:1;
+  font-size:clamp(1.35rem,5vw,1.75rem);font-weight:900;letter-spacing:.03em;line-height:1.2;
+  background:linear-gradient(115deg,#fff 10%,var(--teal2) 40%,var(--violet) 70%,var(--amber) 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 12px rgba(34,211,238,.35));
+}
+.hero-sub{position:relative;z-index:1;font-size:.78rem;color:#d6e4f5;margin-top:8px;font-weight:600}
+.hero-meta{
+  position:relative;z-index:1;font-size:.68rem;color:#a8bdd4;margin-top:8px;
+  display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;
+}
+.hero-chip{
+  display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+  font-size:.65rem;font-weight:700;color:#e2e8f0;
+}
+.hero-chip b{color:var(--teal2)}
+.glass{
+  position:relative;border-radius:var(--r);padding:12px;
+  background:
+    linear-gradient(175deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.10) 12%, rgba(255,255,255,.04) 38%, rgba(255,255,255,.02) 100%),
+    linear-gradient(145deg, rgba(34,211,238,.06), rgba(167,139,250,.05));
+  border:1px solid rgba(255,255,255,.32);border-top-color:rgba(255,255,255,.62);
+  backdrop-filter:blur(36px) saturate(210%);-webkit-backdrop-filter:blur(36px) saturate(210%);
+  box-shadow:
+    0 28px 56px rgba(0,0,0,.40),
+    0 12px 24px rgba(0,0,0,.22),
+    0 0 40px rgba(34,211,238,.12),
+    0 0 64px rgba(167,139,250,.08),
+    inset 0 1px 0 rgba(255,255,255,.55),
+    inset 0 2px 0 rgba(255,255,255,.18),
+    inset 0 -1px 0 rgba(0,0,0,.12);
+  overflow:hidden;
+}
+.glass::before{
+  content:'';position:absolute;left:6%;right:6%;top:0;height:2px;border-radius:0 0 6px 6px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),rgba(34,211,238,.45),rgba(192,132,252,.35),transparent);
+  pointer-events:none;z-index:1;
+}
+.glass::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 8%,transparent 18%);
+}
+.section{margin-bottom:12px}
+.sec-title{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:.78rem;font-weight:800;color:#e2e8f0;margin-bottom:8px;padding:0 2px;
+}
+.sec-toggle{
+  width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.06);color:var(--teal2);font-size:.7rem;cursor:pointer;
+}
+.section.collapsed .sec-body{display:none}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:640px){.kpi-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.kpi-grid{grid-template-columns:repeat(6,1fr)}}
+.kpi{padding:14px 10px;text-align:center}
+.kpi-val{text-shadow:0 0 20px rgba(34,211,238,.25)}
+.kpi .kpi-val.c1{text-shadow:0 0 18px rgba(251,191,36,.3)}
+.kpi .kpi-val.c2{text-shadow:0 0 18px rgba(192,132,252,.3)}
+.kpi .kpi-val.c3{text-shadow:0 0 18px rgba(251,113,133,.3)}
+.kpi .kpi-val.c4{text-shadow:0 0 18px rgba(52,211,153,.3)}
+.kpi-val{font-size:1.25rem;font-weight:850;line-height:1.1}
+.kpi-label{font-size:.62rem;color:var(--muted);margin-top:4px;font-weight:600}
+.c0{color:var(--teal2)}.c1{color:var(--amber)}.c2{color:var(--violet)}.c3{color:var(--rose)}.c4{color:var(--green)}
+.filter-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.filter-row-1{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px}
+.filter-select,.search{
+  width:100%;height:42px;border-radius:12px;padding:0 12px;
+  background:rgba(15,23,42,.45);border:1px solid rgba(255,255,255,.22);
+  color:var(--text);font-size:.78rem;font-family:inherit;
+  backdrop-filter:blur(12px);
+}
+.search{height:42px}
+.btn{
+  height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.25);
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+  color:var(--text);font-weight:750;font-size:.75rem;font-family:inherit;cursor:pointer;
+  box-shadow:0 8px 18px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.3);
+}
+.btn-amber{color:#fde68a;border-color:rgba(251,191,36,.45);background:linear-gradient(180deg,rgba(251,191,36,.22),rgba(251,191,36,.06))}
+.btn-teal{color:var(--teal2);border-color:rgba(34,211,238,.4)}
+.chart-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:720px){.chart-grid{grid-template-columns:1fr 1fr}}
+.chart-card{padding:12px}
+.chart-card h3{font-size:.72rem;font-weight:800;margin-bottom:4px;color:#e2e8f0}
+.chart-insight{font-size:.65rem;color:var(--muted);margin-bottom:6px;min-height:1.2em}
+.chart-box{position:relative;height:200px}
+.insight{font-size:.72rem;color:#cbd5e1;padding:10px 12px;margin-bottom:8px;border-left:3px solid var(--teal);
+  background:rgba(34,211,238,.08);border-radius:0 12px 12px 0}
+.mx-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
+.matrix-table{border-collapse:collapse;width:100%;min-width:520px;font-size:.68rem}
+.matrix-table th,.matrix-table td{border:1px solid rgba(148,163,184,.18);padding:6px 4px;text-align:center}
+.matrix-table thead th{
+  background:linear-gradient(180deg,#1e4a55,#163840);color:#e0f2fe;font-weight:750;position:sticky;top:0;z-index:2;
+}
+.matrix-table tbody td:first-child{text-align:left;font-weight:700;padding-left:8px;position:sticky;left:0;
+  background:rgba(15,23,42,.92);z-index:1}
+.matrix-table tbody tr:nth-child(even) td{background:rgba(255,255,255,.03)}
+.matrix-table tbody tr:nth-child(even) td:first-child{background:rgba(20,30,48,.95)}
+.pill{
+  display:inline-block;min-width:28px;padding:3px 7px;border-radius:999px;font-weight:750;font-size:.68rem;
+  background:rgba(34,211,238,.15);border:1px solid rgba(34,211,238,.35);color:var(--teal2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+}
+.pill.warn{background:rgba(251,191,36,.15);border-color:rgba(251,191,36,.4);color:#fde68a}
+.pill.bad{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.4);color:#fecaca}
+.pill.good{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.4);color:#a7f3d0}
+.rank-list{display:flex;flex-direction:column;gap:6px}
+.rank-item{
+  display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;
+  padding:10px;border-radius:14px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
+}
+.rank-item.top{border-color:rgba(251,191,36,.35);box-shadow:0 0 20px rgba(251,191,36,.12)}
+.rank-item.danger{border-color:rgba(248,113,113,.35)}
+.rank-n{font-weight:850;color:var(--amber);font-size:.9rem}
+.rank-name{font-weight:750;font-size:.8rem}
+.rank-meta{font-size:.62rem;color:var(--muted)}
+.rank-score{font-weight:850;color:var(--teal2);font-size:.85rem}
+.list{display:flex;flex-direction:column;gap:8px}
+.stu-card{
+  display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;
+  padding:10px 12px;border-radius:14px;cursor:pointer;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);
+  border-top-color:rgba(255,255,255,.28);
+  box-shadow:0 10px 24px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.2);
+}
+.stu-card:active{transform:scale(.985)}
+.stu-av{
+  width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:.85rem;color:#0f172a;
+  background:linear-gradient(135deg,var(--teal2),var(--violet));
+  box-shadow:0 6px 14px rgba(0,0,0,.3);
+}
+.stu-name{font-weight:750;font-size:.82rem}
+.stu-meta{font-size:.62rem;color:var(--muted);margin-top:2px}
+.badge{display:inline-block;padding:2px 7px;border-radius:6px;font-size:.58rem;font-weight:700;margin-right:3px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#cbd5e1}
+.badge.ok{color:#a7f3d0;border-color:rgba(52,211,153,.3)}
+.badge.no{color:#fecaca;border-color:rgba(248,113,113,.3)}
+.stu-scores{text-align:right;font-size:.72rem;font-weight:750}
+.stu-scores .tv{color:var(--violet)}.stu-scores .to{color:var(--amber)}
+.pager{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap}
+.pager button{min-width:40px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.06);color:var(--text);font-weight:700;cursor:pointer}
+.pager span{font-size:.72rem;color:var(--muted)}
+.footer{text-align:center;font-size:.65rem;color:#94a3b8;margin-top:16px;line-height:1.5}
+.footer .em{color:#e2e8f0}
+.overlay{position:fixed;inset:0;z-index:100;display:none;background:rgba(8,14,26,.35);align-items:stretch;justify-content:flex-end}
+.overlay.show{display:flex}
+.modal{
+  width:min(92vw,380px);height:100%;overflow-y:auto;padding:16px 14px calc(20px + var(--safe-bot));
+  background:linear-gradient(165deg,rgba(30,58,80,.96),rgba(18,26,42,.98));
+  border-left:1px solid rgba(255,255,255,.25);
+  box-shadow:-16px 0 40px rgba(0,0,0,.4);backdrop-filter:blur(40px);
+}
+.modal h2{font-size:1.05rem;margin-bottom:4px}
+.modal .sub{font-size:.7rem;color:var(--muted);margin-bottom:12px}
+.field{margin-bottom:8px;padding:8px 10px;border-radius:12px;
+  background:linear-gradient(145deg,rgba(94,234,212,.12),rgba(167,139,250,.08),rgba(255,255,255,.04));
+  border:1px solid rgba(94,234,212,.25);border-top-color:rgba(255,255,255,.4);
+  box-shadow:0 8px 20px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.3);
+}
+.field .lab{font-size:.6rem;color:var(--teal2);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.field .val{font-size:.84rem;margin-top:3px}
+.close-m{width:100%;margin-top:10px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.08);color:var(--text);font-weight:750;cursor:pointer;font-family:inherit}
+.export-sheet{position:fixed;inset:0;z-index:1100;display:none;align-items:center;justify-content:flex-end;pointer-events:none}
+.export-sheet.show{display:flex;pointer-events:auto}
+.export-sheet.show::before{content:'';position:absolute;inset:0;background:rgba(8,14,26,.28)}
+.export-panel{
+  position:relative;z-index:1;width:min(42vw,180px);margin-right:10px;padding:14px 12px;border-radius:18px;
+  background:linear-gradient(165deg,rgba(255,255,255,.22),rgba(34,211,238,.1),rgba(15,23,42,.7));
+  border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(36px);
+  box-shadow:0 24px 48px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.45);
+  display:flex;flex-direction:column;gap:8px;pointer-events:auto;
+}
+.export-panel h4{font-size:.8rem;text-align:center;font-weight:850}
+.export-panel .hint{font-size:.6rem;color:var(--muted);text-align:center}
+.export-panel button{
+  width:100%;min-height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.28);
+  font-weight:750;font-size:.72rem;font-family:inherit;cursor:pointer;color:var(--text);
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
+  box-shadow:0 8px 18px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.ex-xls{color:#a7f3d0!important;border-color:rgba(52,211,153,.45)!important;background:linear-gradient(180deg,rgba(52,211,153,.25),rgba(52,211,153,.08))!important}
+.ex-pdf{color:#fecaca!important;border-color:rgba(248,113,113,.45)!important;background:linear-gradient(180deg,rgba(248,113,113,.22),rgba(248,113,113,.08))!important}
+#printFrameWrap{display:none;position:fixed;inset:0;z-index:2000;background:rgba(8,14,26,.8);flex-direction:column;align-items:center;padding:10px;overflow:auto}
+#printFrameWrap.show{display:flex}
+#printFrameBar{width:min(920px,100%);display:flex;gap:8px;flex-wrap:wrap;background:#0f172a;padding:10px;border-radius:12px 12px 0 0}
+#printFrameBar button{height:36px;padding:0 12px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#e2e8f0;font-weight:700;cursor:pointer}
+iframe#printFrame{width:min(920px,100%);height:min(70vh,640px);background:#fff;border:none;border-radius:0 0 12px 12px}
+.master-row{display:flex;gap:8px;margin-bottom:10px}
+.master-row .btn{flex:1}
+
+.sci-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+@media(min-width:640px){.sci-strip{grid-template-columns:repeat(4,1fr)}}
+.sci-item{padding:10px;text-align:center}
+.sci-item .lab{font-size:.58rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.sci-item .val{font-size:.95rem;font-weight:850;margin-top:3px;color:#e8f4ff}
+.chart-grid-3{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:720px){.chart-grid-3{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.chart-grid-3{grid-template-columns:1fr 1fr 1fr}}
+
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-badge">✦ Phổ điểm khoa học · Crystal Analytics</div>
+  <div class="hero-main">THI THỬ HK1 · KHỐI 5</div>
+  <div class="hero-sub">Trường Tiểu học Yên Thủy · Năm học 2026 – 2027</div>
+  <div class="hero-meta">
+    <span class="hero-chip"><b>13</b> lớp</span>
+    <span class="hero-chip"><b>4</b> điểm trường</span>
+    <span class="hero-chip"><b>364</b>/368 HS có điểm</span>
+    <span class="hero-chip">16/16 phòng thi</span>
+  </div>
+</div>
+
+<div class="master-row">
+  <button type="button" class="btn" id="btnMaster">▼ Thu gọn / Mở rộng</button>
+  <button type="button" class="btn btn-teal" id="btnExport">📤 Xuất</button>
+</div>
+
+<section class="section" id="kpiSec">
+  <div class="sec-title"><span>Chỉ số toàn khối</span><button type="button" class="sec-toggle">▼</button></div>
+  <div class="sec-body"><div class="kpi-grid" id="kpiGrid"></div></div>
+</section>
+
+<section class="section" id="filterSec">
+  <div class="sec-title"><span>Bộ lọc</span><button type="button" class="sec-toggle">▼</button></div>
+  <div class="sec-body">
+    <div class="filter-row">
+      <select class="filter-select" id="fSite"><option value="all">Tất cả điểm trường</option></select>
+      <select class="filter-select" id="fLop"><option value="all">Tất cả lớp</option></select>
+    </div>
+    <div class="filter-row">
+      <select class="filter-select" id="fRisk">
+        <option value="all">Tất cả mức</option>
+        <option value="dat2">Đạt cả 2 môn</option>
+        <option value="yeu2">Yếu cả 2 môn</option>
+        <option value="lechToan">Lệch Toán (&lt;5)</option>
+        <option value="lechTV">Lệch TV (&lt;5)</option>
+        <option value="htt">HTT (≥9 một môn)</option>
+      </select>
+      <select class="filter-select" id="fSort">
+        <option value="tb-desc">TB ↓</option>
+        <option value="tb-asc">TB ↑</option>
+        <option value="tv-desc">TV ↓</option>
+        <option value="toan-desc">Toán ↓</option>
+        <option value="name">Tên A–Z</option>
+        <option value="lop">Theo lớp</option>
+      </select>
+    </div>
+    <div class="filter-row">
+      <input class="search" id="fSearch" type="search" placeholder="Tìm tên, SBD…"/>
+      <button type="button" class="btn btn-amber" id="btnReset">↺ Đặt lại</button>
+    </div>
+    <div class="insight" id="filterInsight">—</div>
+  </div>
+</section>
+
+<section class="section" id="chartSec">
+  <div class="sec-title"><span>Biểu đồ phổ điểm</span><button type="button" class="sec-toggle">▼</button></div>
+  <div class="sec-body">
+    <div class="sci-strip" id="sciStrip"></div>
+    <div class="chart-grid chart-grid-3">
+      <div class="glass chart-card"><h3>Phổ điểm Tiếng Việt</h3><div class="chart-insight" id="insTV"></div><div class="chart-box"><canvas id="cTV"></canvas></div></div>
+      <div class="glass chart-card"><h3>Phổ điểm Toán</h3><div class="chart-insight" id="insToan"></div><div class="chart-box"><canvas id="cToan"></canvas></div></div>
+      <div class="glass chart-card"><h3>Cơ cấu mức điểm (TV)</h3><div class="chart-insight" id="insDonutTV"></div><div class="chart-box"><canvas id="cDonutTV"></canvas></div></div>
+      <div class="glass chart-card"><h3>Cơ cấu mức điểm (Toán)</h3><div class="chart-insight" id="insDonutToan"></div><div class="chart-box"><canvas id="cDonutToan"></canvas></div></div>
+      <div class="glass chart-card"><h3>Radar chất lượng 4 điểm trường</h3><div class="chart-insight" id="insRadar"></div><div class="chart-box"><canvas id="cRadar"></canvas></div></div>
+      <div class="glass chart-card"><h3>ĐTB 2 môn theo lớp</h3><div class="chart-insight" id="insLop"></div><div class="chart-box"><canvas id="cLop"></canvas></div></div>
+      <div class="glass chart-card"><h3>Tỷ lệ đạt 2 môn theo lớp</h3><div class="chart-insight" id="insPct"></div><div class="chart-box"><canvas id="cPct"></canvas></div></div>
+      <div class="glass chart-card"><h3>Tương quan TV × Toán</h3><div class="chart-insight" id="insScatter"></div><div class="chart-box"><canvas id="cScatter"></canvas></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="rankSec">
+  <div class="sec-title"><span>Xếp hạng 13 lớp</span><button type="button" class="sec-toggle">▼</button></div>
+  <div class="sec-body"><div class="glass" style="padding:10px"><div class="rank-list" id="rankList"></div></div></div>
+</section>
+
+<section class="section" id="mxSec">
+  <div class="sec-title"><span>Ma trận rủi ro theo lớp</span><button type="button" class="sec-toggle">▼</button></div>
+  <div class="sec-body">
+    <div class="glass" style="padding:10px">
+      <div class="chart-insight" id="mxInsight"></div>
+      <div class="mx-wrap"><table class="matrix-table" id="mxTable"></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="listSec">
+  <div class="sec-title"><span>Danh sách học sinh</span><button type="button" class="sec-toggle">▼</button></div>
+  <div class="sec-body">
+    <div class="list" id="stuList"></div>
+    <div class="pager" id="pager"></div>
+  </div>
+</section>
+
+<div class="footer">
+  Trường Tiểu học Yên Thủy · Khối 5 · Thi thử HK1 2026–2027<br>
+  Thìn Đỗ · <span class="em">0888&#8203;819&#8203;957</span> · <span class="em">thindo7602@gmail.com</span>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div class="export-sheet" id="exportSheet">
+  <div class="export-panel" id="exportPanel">
+    <h4>Xuất danh sách</h4>
+    <div class="hint" id="exportHint">—</div>
+    <button type="button" class="ex-xls" id="btnXls">📗 Excel</button>
+    <button type="button" class="ex-pdf" id="btnPdf">📕 PDF A4</button>
+    <button type="button" id="btnExportClose">✕ Thoát</button>
+  </div>
+</div>
+<div id="printFrameWrap">
+  <div id="printFrameBar">
+    <button type="button" id="btnPrintNow">In / Lưu PDF</button>
+    <button type="button" id="btnPrintClose">Đóng</button>
+  </div>
+  <iframe id="printFrame" title="Xem trước"></iframe>
+</div>
+
+<script>
+const STUDENTS = [{"id":1,"site":"Yên Lạc","lop":"5A1","sbd":"A006","ten":"Bùi Ngọc Anh","ns":"16/10/2016","tv":5.0,"toan":2.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":2,"site":"Yên Lạc","lop":"5A1","sbd":"A009","ten":"Bùi Trang Anh","ns":"03/06/2016","tv":7.0,"toan":7.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":3,"site":"Yên Lạc","lop":"5A1","sbd":"A011","ten":"Nguyễn Bảo Anh","ns":"04/12/2016","tv":5.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":4,"site":"Yên Lạc","lop":"5A1","sbd":"A012","ten":"Nguyễn Ngọc Minh Anh","ns":"04/03/2016","tv":8.0,"toan":8.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":5,"site":"Yên Lạc","lop":"5A1","sbd":"A013","ten":"Nguyễn Trần Duy Anh","ns":"25/06/2016","tv":6.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":6,"site":"Yên Lạc","lop":"5A1","sbd":"A025","ten":"Bùi Thị Thúy Biên","ns":"02/02/2016","tv":6.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":5.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":7,"site":"Yên Lạc","lop":"5A1","sbd":"A030","ten":"Bùi Minh Dũng","ns":"28/03/2016","tv":8.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":8,"site":"Yên Lạc","lop":"5A1","sbd":"A037","ten":"Nguyễn Bảo Duy","ns":"29/07/2016","tv":4.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":9,"site":"Yên Lạc","lop":"5A1","sbd":"A040","ten":"Bùi Tiến Đạt","ns":"25/04/2016","tv":5.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":10,"site":"Yên Lạc","lop":"5A1","sbd":"A041","ten":"Đinh Tiến Đạt","ns":"03/11/2016","tv":6.0,"toan":10.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":11,"site":"Yên Lạc","lop":"5A1","sbd":"","ten":"Bùi Thu Hiền","ns":"","tv":5.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":12,"site":"Yên Lạc","lop":"5A1","sbd":"","ten":"Bùi Duy Hoàng","ns":"","tv":6.0,"toan":9.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":13,"site":"Yên Lạc","lop":"5A1","sbd":"","ten":"Bùi Minh Hùng","ns":"","tv":3.0,"toan":3.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":14,"site":"Yên Lạc","lop":"5A1","sbd":"","ten":"Bùi Thế Hùng","ns":"","tv":5.0,"toan":3.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":15,"site":"Yên Lạc","lop":"5A1","sbd":"","ten":"Bùi Việt Hưng","ns":"","tv":7.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":16,"site":"Yên Lạc","lop":"5A1","sbd":"","ten":"Bùi Duy Khánh","ns":"","tv":5.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":17,"site":"Yên Lạc","lop":"5A1","sbd":"","ten":"Ngô Gia Linh","ns":"","tv":7.0,"toan":5.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":18,"site":"Yên Lạc","lop":"5A1","sbd":"","ten":"Bùi Đức Long","ns":"","tv":6.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":19,"site":"Yên Lạc","lop":"5A1","sbd":"","ten":"Nguyễn Ngọc Trà My","ns":"","tv":8.0,"toan":9.5,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.75,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":20,"site":"Yên Lạc","lop":"5A1","sbd":"","ten":"Vũ Lê Kim Ngân","ns":"","tv":9.0,"toan":9.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":21,"site":"Yên Lạc","lop":"5A1","sbd":"","ten":"Bùi Tạ Hồng Ngọc","ns":"","tv":8.0,"toan":1.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":22,"site":"Yên Lạc","lop":"5A1","sbd":"","ten":"Trần Bảo Ngọc","ns":"","tv":6.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":23,"site":"Yên Lạc","lop":"5A1","sbd":"","ten":"Bùi Hạnh Nguyên","ns":"","tv":5.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":24,"site":"Yên Lạc","lop":"5A1","sbd":"","ten":"Bùi Văn Nhân","ns":"","tv":4.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":25,"site":"Yên Lạc","lop":"5A1","sbd":"A098","ten":"Nguyễn Lan Nhi","ns":"09/11/2016","tv":6.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":26,"site":"Yên Lạc","lop":"5A1","sbd":"A101","ten":"Bùi Thị Quỳnh Như","ns":"29/11/2016","tv":6.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":27,"site":"Yên Lạc","lop":"5A1","sbd":"A113","ten":"Đào Mạnh Quân","ns":"24/11/2016","tv":5.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":28,"site":"Yên Lạc","lop":"5A1","sbd":"A116","ten":"Nguyễn Như Quỳnh","ns":"08/12/2016","tv":8.5,"toan":8.5,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":29,"site":"Yên Lạc","lop":"5A1","sbd":"A124","ten":"Bùi Mạnh Thông","ns":"17/08/2016","tv":7.0,"toan":2.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":30,"site":"Yên Lạc","lop":"5A1","sbd":"A127","ten":"Bùi Đức Tiệp","ns":"04/12/2015","tv":3.0,"toan":3.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":31,"site":"Yên Lạc","lop":"5A1","sbd":"A130","ten":"Bùi Thành Trung","ns":"31/01/2016","tv":4.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":32,"site":"Yên Lạc","lop":"5A1","sbd":"A133","ten":"Bùi Anh Tuấn","ns":"19/08/2016","tv":5.0,"toan":3.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":33,"site":"Yên Lạc","lop":"5A1","sbd":"A136","ten":"Bùi Bảo Vy","ns":"23/11/2016","tv":6.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":34,"site":"Yên Lạc","lop":"5A1","sbd":"A137","ten":"Bùi Thị Tường Vy","ns":"07/04/2016","tv":9.0,"toan":5.0,"note":"Có điểm","tvBand":"9–10","toanBand":"5–6.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":35,"site":"Yên Lạc","lop":"5A2","sbd":"A001","ten":"Bùi Khánh An","ns":"22/04/2016","tv":8.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":36,"site":"Yên Lạc","lop":"5A2","sbd":"A007","ten":"Bùi Quỳnh Anh","ns":"07/04/2016","tv":4.0,"toan":2.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":37,"site":"Yên Lạc","lop":"5A2","sbd":"A016","ten":"Trần Thị Mai Anh","ns":"23/03/2016","tv":4.0,"toan":3.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":38,"site":"Yên Lạc","lop":"5A2","sbd":"A019","ten":"Vũ Thị Phương Anh","ns":"01/07/2016","tv":5.0,"toan":7.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":39,"site":"Yên Lạc","lop":"5A2","sbd":"A020","ten":"Bùi Gia Bảo","ns":"06/10/2016","tv":5.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":40,"site":"Yên Lạc","lop":"5A2","sbd":"A023","ten":"Phạm Việt Bắc","ns":"02/02/2016","tv":7.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":41,"site":"Yên Lạc","lop":"5A2","sbd":"A034","ten":"Nguyễn Mạnh Dũng","ns":"07/04/2016","tv":5.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":42,"site":"Yên Lạc","lop":"5A2","sbd":"A036","ten":"Dương Bảo Duy","ns":"12/10/2016","tv":5.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":43,"site":"Yên Lạc","lop":"5A2","sbd":"A039","ten":"Trần Bùi Bảo Duyên","ns":"02/12/2016","tv":4.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":44,"site":"Yên Lạc","lop":"5A2","sbd":"A042","ten":"Trịnh Tiến Đạt","ns":"27/07/2016","tv":5.0,"toan":9.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":45,"site":"Yên Lạc","lop":"5A2","sbd":"A047","ten":"Trịnh Văn Đức","ns":"06/07/2016","tv":8.0,"toan":10.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":46,"site":"Yên Lạc","lop":"5A2","sbd":"","ten":"Trịnh Thu Hà","ns":"","tv":7.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":47,"site":"Yên Lạc","lop":"5A2","sbd":"","ten":"Nguyễn Đức Hiệp","ns":"","tv":6.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":48,"site":"Yên Lạc","lop":"5A2","sbd":"","ten":"Nguyễn Huy Hoàng","ns":"","tv":3.0,"toan":9.0,"note":"Có điểm","tvBand":"<5","toanBand":"9–10","tb":6.0,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":49,"site":"Yên Lạc","lop":"5A2","sbd":"","ten":"Phùng Đăng Khoa","ns":"","tv":3.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.0,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":50,"site":"Yên Lạc","lop":"5A2","sbd":"","ten":"Nguyễn Minh Lâm","ns":"","tv":5.0,"toan":7.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":51,"site":"Yên Lạc","lop":"5A2","sbd":"","ten":"Nguyễn Hoàng Long","ns":"","tv":4.0,"toan":6.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":5.0,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":52,"site":"Yên Lạc","lop":"5A2","sbd":"","ten":"Bùi Thành Lộc","ns":"","tv":5.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":53,"site":"Yên Lạc","lop":"5A2","sbd":"","ten":"Trần Gia Minh","ns":"","tv":9.0,"toan":8.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":54,"site":"Yên Lạc","lop":"5A2","sbd":"","ten":"Bùi Khánh Nguyệt","ns":"","tv":4.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":55,"site":"Yên Lạc","lop":"5A2","sbd":"","ten":"Bùi Thành Nhân","ns":"","tv":4.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":56,"site":"Yên Lạc","lop":"5A2","sbd":"A099","ten":"Bùi An Nhiên","ns":"26/12/2016","tv":2.0,"toan":3.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":2.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":57,"site":"Yên Lạc","lop":"5A2","sbd":"A102","ten":"Bùi Đức Phát","ns":"12/12/2016","tv":6.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":58,"site":"Yên Lạc","lop":"5A2","sbd":"A104","ten":"Nguyễn Lê Thành Phong","ns":"14/04/2016","tv":6.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":5.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":59,"site":"Yên Lạc","lop":"5A2","sbd":"A105","ten":"Bùi Triệu Phú","ns":"19/08/2016","tv":7.0,"toan":7.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":60,"site":"Yên Lạc","lop":"5A2","sbd":"A106","ten":"Bùi Hoàng Phước","ns":"29/10/2016","tv":4.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":61,"site":"Yên Lạc","lop":"5A2","sbd":"A107","ten":"Bùi Kiều Hà Phương","ns":"12/09/2016","tv":9.0,"toan":6.0,"note":"Có điểm","tvBand":"9–10","toanBand":"5–6.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":62,"site":"Yên Lạc","lop":"5A2","sbd":"A112","ten":"Trần Minh Quang","ns":"21/10/2016","tv":6.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":63,"site":"Yên Lạc","lop":"5A2","sbd":"A117","ten":"Lại Đức Thành","ns":"19/07/2016","tv":4.0,"toan":6.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":5.0,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":64,"site":"Yên Lạc","lop":"5A2","sbd":"A120","ten":"Lê Bùi Như Thảo","ns":"28/11/2016","tv":6.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":65,"site":"Yên Lạc","lop":"5A2","sbd":"A131","ten":"Hà Đặng Khánh Trung","ns":"15/06/2016","tv":3.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":66,"site":"Yên Lạc","lop":"5A2","sbd":"A134","ten":"Trần Hoàng Tuấn","ns":"21/12/2016","tv":3.0,"toan":1.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":2.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":67,"site":"Yên Lạc","lop":"5A2","sbd":"A135","ten":"Bùi Nguyễn Phương Uyên","ns":"02/04/2016","tv":4.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":68,"site":"Yên Lạc","lop":"5A2","sbd":"A138","ten":"Bùi Hải Yên","ns":"18/12/2016","tv":5.0,"toan":3.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":69,"site":"Yên Lạc","lop":"5A3","sbd":"A003","ten":"Nguyễn Quỳnh An","ns":"30/04/2016","tv":6.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":70,"site":"Yên Lạc","lop":"5A3","sbd":"A004","ten":"Trần Bảo An","ns":"16/01/2016","tv":5.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":71,"site":"Yên Lạc","lop":"5A3","sbd":"A014","ten":"Nguyễn Việt Anh","ns":"25/03/2016","tv":6.0,"toan":10.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":72,"site":"Yên Lạc","lop":"5A3","sbd":"A018","ten":"Vũ Hoàng Anh","ns":"03/10/2016","tv":6.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":73,"site":"Yên Lạc","lop":"5A3","sbd":"A021","ten":"Bùi Gia Bảo","ns":"17/04/2016","tv":6.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":74,"site":"Yên Lạc","lop":"5A3","sbd":"A022","ten":"Đinh Trọng Bảo","ns":"01/01/2016","tv":7.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":75,"site":"Yên Lạc","lop":"5A3","sbd":"A026","ten":"Phạm Linh Chi","ns":"14/11/2016","tv":5.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":76,"site":"Yên Lạc","lop":"5A3","sbd":"A027","ten":"Nguyễn Ngọc Chinh","ns":"05/12/2016","tv":6.0,"toan":1.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":77,"site":"Yên Lạc","lop":"5A3","sbd":"A032","ten":"Đào Nhật Dũng","ns":"02/09/2016","tv":6.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":78,"site":"Yên Lạc","lop":"5A3","sbd":"A033","ten":"Lê Tiến Dũng","ns":"18/07/2016","tv":6.0,"toan":7.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":79,"site":"Yên Lạc","lop":"5A3","sbd":"A035","ten":"Nguyễn Mạnh Dũng","ns":"02/11/2016","tv":4.0,"toan":9.0,"note":"Có điểm","tvBand":"<5","toanBand":"9–10","tb":6.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":80,"site":"Yên Lạc","lop":"5A3","sbd":"A043","ten":"Vũ Thành Đạt","ns":"14/10/2016","tv":5.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":81,"site":"Yên Lạc","lop":"5A3","sbd":"","ten":"Bùi Nguyễn Hoàng Hải","ns":"","tv":9.0,"toan":9.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":82,"site":"Yên Lạc","lop":"5A3","sbd":"","ten":"Bùi Quang Hiệp","ns":"","tv":8.0,"toan":4.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":6.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":83,"site":"Yên Lạc","lop":"5A3","sbd":"","ten":"Đinh Quang Gia Huy","ns":"","tv":4.0,"toan":3.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":84,"site":"Yên Lạc","lop":"5A3","sbd":"","ten":"Đỗ Duy Khánh","ns":"","tv":6.0,"toan":10.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":85,"site":"Yên Lạc","lop":"5A3","sbd":"","ten":"Nguyễn Tùng Lâm","ns":"","tv":7.0,"toan":6.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":86,"site":"Yên Lạc","lop":"5A3","sbd":"","ten":"Bùi Quách Bình Minh","ns":"","tv":7.0,"toan":5.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":87,"site":"Yên Lạc","lop":"5A3","sbd":"","ten":"Hoàng Minh","ns":"","tv":6.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":88,"site":"Yên Lạc","lop":"5A3","sbd":"","ten":"Nguyễn Thị Diễm My","ns":"","tv":5.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":89,"site":"Yên Lạc","lop":"5A3","sbd":"","ten":"Trương Hải Nam","ns":"","tv":8.0,"toan":6.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":90,"site":"Yên Lạc","lop":"5A3","sbd":"","ten":"Lưu Bảo Ngọc","ns":"","tv":9.0,"toan":7.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":91,"site":"Yên Lạc","lop":"5A3","sbd":"","ten":"Trương Bảo Ngọc","ns":"","tv":7.0,"toan":4.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":5.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":92,"site":"Yên Lạc","lop":"5A3","sbd":"A097","ten":"Ngô Phương Nhi","ns":"05/10/2016","tv":5.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":93,"site":"Yên Lạc","lop":"5A3","sbd":"A103","ten":"Đinh Tiến Phát","ns":"19/05/2016","tv":7.0,"toan":4.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":5.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":94,"site":"Yên Lạc","lop":"5A3","sbd":"A110","ten":"Bùi Minh Quang","ns":"15/05/2016","tv":8.0,"toan":6.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":95,"site":"Yên Lạc","lop":"5A3","sbd":"A111","ten":"Bùi Nhật Quang","ns":"02/02/2016","tv":6.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":96,"site":"Yên Lạc","lop":"5A3","sbd":"A114","ten":"Lê Nguyễn Hồng Quân","ns":"01/06/2016","tv":8.0,"toan":8.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":97,"site":"Yên Lạc","lop":"5A3","sbd":"A119","ten":"Bùi Phương Thảo","ns":"08/06/2016","tv":4.0,"toan":3.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":98,"site":"Yên Lạc","lop":"5A3","sbd":"A122","ten":"Bùi Kiến Thịnh","ns":"14/01/2016","tv":8.0,"toan":5.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":99,"site":"Yên Lạc","lop":"5A3","sbd":"A123","ten":"Nguyễn Trường Thịnh","ns":"23/01/2016","tv":7.0,"toan":5.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":100,"site":"Yên Lạc","lop":"5A3","sbd":"A125","ten":"Bùi Anh Thư","ns":"16/01/2016","tv":10.0,"toan":10.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":10.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":101,"site":"Yên Lạc","lop":"5A3","sbd":"A126","ten":"Đào Thị Hồng Thư","ns":"02/01/2016","tv":5.0,"toan":9.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":102,"site":"Yên Lạc","lop":"5A3","sbd":"A129","ten":"Đinh Bảo Trúc","ns":"15/04/2016","tv":6.0,"toan":7.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":103,"site":"Yên Lạc","lop":"5A3","sbd":"A132","ten":"Trần Đức Trung","ns":"26/03/2016","tv":8.0,"toan":3.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":5.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":104,"site":"Yên Lạc","lop":"5A4","sbd":"A002","ten":"Nguyễn Hoài An","ns":"13/04/2016","tv":8.0,"toan":10.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":105,"site":"Yên Lạc","lop":"5A4","sbd":"A005","ten":"Bùi Duy Anh","ns":"06/03/2016","tv":6.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":5.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":106,"site":"Yên Lạc","lop":"5A4","sbd":"A008","ten":"Bùi Quỳnh Anh","ns":"03/04/2016","tv":8.0,"toan":7.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":107,"site":"Yên Lạc","lop":"5A4","sbd":"A010","ten":"Đinh Quỳnh Anh","ns":"05/05/2016","tv":8.0,"toan":10.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":108,"site":"Yên Lạc","lop":"5A4","sbd":"A015","ten":"Phan Bùi Nhật Anh","ns":"14/07/2016","tv":6.0,"toan":10.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":109,"site":"Yên Lạc","lop":"5A4","sbd":"A017","ten":"Trương Huyền Anh","ns":"20/04/2016","tv":7.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":110,"site":"Yên Lạc","lop":"5A4","sbd":"A024","ten":"Lê Ngọc Khánh Bằng","ns":"16/03/2016","tv":6.0,"toan":9.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":111,"site":"Yên Lạc","lop":"5A4","sbd":"A028","ten":"Bùi Trọng Cường","ns":"27/01/2016","tv":6.0,"toan":10.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":112,"site":"Yên Lạc","lop":"5A4","sbd":"A029","ten":"Nguyễn Ngọc Diệp","ns":"08/12/2016","tv":9.0,"toan":8.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":113,"site":"Yên Lạc","lop":"5A4","sbd":"A031","ten":"Bùi Trung Dũng","ns":"06/03/2016","tv":5.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":114,"site":"Yên Lạc","lop":"5A4","sbd":"A038","ten":"Hoàng Duyên","ns":"08/07/2016","tv":6.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":115,"site":"Yên Lạc","lop":"5A4","sbd":"A044","ten":"Trần Hải Đăng","ns":"01/01/2016","tv":7.0,"toan":10.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":116,"site":"Yên Lạc","lop":"5A4","sbd":"A045","ten":"Trần Hải Đăng","ns":"24/07/2016","tv":8.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":117,"site":"Yên Lạc","lop":"5A4","sbd":"A046","ten":"Nguyễn Bùi Thiên Đức","ns":"18/05/2016","tv":5.0,"toan":10.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":118,"site":"Yên Lạc","lop":"5A4","sbd":"A048","ten":"Bùi Ngọc Hà","ns":"18/12/2016","tv":10.0,"toan":10.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":10.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":119,"site":"Yên Lạc","lop":"5A4","sbd":"","ten":"Trần Mỹ Hải","ns":"","tv":8.0,"toan":6.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":120,"site":"Yên Lạc","lop":"5A4","sbd":"","ten":"Nguyễn Ngọc Hân","ns":"","tv":5.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":121,"site":"Yên Lạc","lop":"5A4","sbd":"","ten":"Nguyễn Đức Huy","ns":"","tv":5.0,"toan":10.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":122,"site":"Yên Lạc","lop":"5A4","sbd":"","ten":"Hoàng Chấn Hưng","ns":"","tv":7.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":123,"site":"Yên Lạc","lop":"5A4","sbd":"","ten":"Nguyễn Trung Kiên","ns":"","tv":6.0,"toan":7.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":124,"site":"Yên Lạc","lop":"5A4","sbd":"","ten":"Nguyễn Quốc Khánh","ns":"","tv":8.0,"toan":10.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":125,"site":"Yên Lạc","lop":"5A4","sbd":"","ten":"Hoàng Phương Linh","ns":"","tv":6.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":126,"site":"Yên Lạc","lop":"5A4","sbd":"","ten":"Lê Hà Linh","ns":"","tv":7.0,"toan":4.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":5.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":127,"site":"Yên Lạc","lop":"5A4","sbd":"","ten":"Nguyễn Thị Diệu Linh","ns":"","tv":9.0,"toan":9.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":128,"site":"Yên Lạc","lop":"5A4","sbd":"","ten":"Nguyễn Khánh Ly","ns":"","tv":7.0,"toan":6.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":129,"site":"Yên Lạc","lop":"5A4","sbd":"","ten":"Nguyễn Thị Thanh Mai","ns":"","tv":8.0,"toan":5.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":130,"site":"Yên Lạc","lop":"5A4","sbd":"","ten":"Bùi Trương Như Ngọc","ns":"","tv":8.0,"toan":6.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":131,"site":"Yên Lạc","lop":"5A4","sbd":"","ten":"Nguyễn Khánh Ngọc","ns":"","tv":7.0,"toan":4.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":5.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":132,"site":"Yên Lạc","lop":"5A4","sbd":"A100","ten":"Nguyễn Hồng Nhung","ns":"14/05/2016","tv":7.0,"toan":8.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":133,"site":"Yên Lạc","lop":"5A4","sbd":"A108","ten":"Lê Minh Phương","ns":"12/10/2016","tv":6.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":134,"site":"Yên Lạc","lop":"5A4","sbd":"A109","ten":"Nguyễn Thu Phương","ns":"28/10/2016","tv":8.0,"toan":6.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":135,"site":"Yên Lạc","lop":"5A4","sbd":"A115","ten":"Nguyễn Hoàng Quân","ns":"22/11/2016","tv":9.5,"toan":6.0,"note":"Có điểm","tvBand":"9–10","toanBand":"5–6.9","tb":7.75,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":136,"site":"Yên Lạc","lop":"5A4","sbd":"A118","ten":"Ngô Tuấn Thành","ns":"23/06/2016","tv":3.0,"toan":9.0,"note":"Có điểm","tvBand":"<5","toanBand":"9–10","tb":6.0,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":137,"site":"Yên Lạc","lop":"5A4","sbd":"A121","ten":"Phạm Phương Thảo","ns":"12/04/2016","tv":6.0,"toan":3.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":138,"site":"Yên Lạc","lop":"5A4","sbd":"A128","ten":"Đặng Kiều Trang","ns":"18/02/2016","tv":7.0,"toan":5.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":139,"site":"Hàng Trạm","lop":"5B1","sbd":"B002","ten":"Phạm Hoài An","ns":"25/04/2016","tv":9.0,"toan":8.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":140,"site":"Hàng Trạm","lop":"5B1","sbd":"B004","ten":"Lê Hoàng Anh","ns":"31/10/2016","tv":9.0,"toan":9.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":141,"site":"Hàng Trạm","lop":"5B1","sbd":"B007","ten":"Xa Hoài Anh","ns":"06/09/2016","tv":8.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":142,"site":"Hàng Trạm","lop":"5B1","sbd":"B008","ten":"Vũ Gia Bảo","ns":"07/08/2016","tv":3.0,"toan":3.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":143,"site":"Hàng Trạm","lop":"5B1","sbd":"B011","ten":"Nguyễn Minh Châu","ns":"23/11/2016","tv":7.0,"toan":8.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":144,"site":"Hàng Trạm","lop":"5B1","sbd":"B012","ten":"Nguyễn Hà Chi","ns":"19/10/2016","tv":9.0,"toan":9.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":145,"site":"Hàng Trạm","lop":"5B1","sbd":"","ten":"Vũ Ngọc Lâm","ns":"22/05/2016","tv":5.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":146,"site":"Hàng Trạm","lop":"5B1","sbd":"","ten":"Đoàn Đức Minh","ns":"09/02/2016","tv":8.0,"toan":7.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":147,"site":"Hàng Trạm","lop":"5B1","sbd":"","ten":"Hà Nhật Minh","ns":"07/10/2016","tv":5.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":148,"site":"Hàng Trạm","lop":"5B1","sbd":"","ten":"Phạm Đức Minh","ns":"03/12/2016","tv":5.0,"toan":9.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":149,"site":"Hàng Trạm","lop":"5B1","sbd":"","ten":"Trần Đinh Khả My","ns":"25/03/2016","tv":5.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":150,"site":"Hàng Trạm","lop":"5B1","sbd":"","ten":"Hà Nam Ninh","ns":"19/12/2016","tv":9.0,"toan":8.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":151,"site":"Hàng Trạm","lop":"5B1","sbd":"","ten":"Cao Khánh Ngọc","ns":"23/05/2016","tv":6.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":152,"site":"Hàng Trạm","lop":"5B1","sbd":"","ten":"Nguyễn Thảo Nguyên","ns":"20/02/2016","tv":8.0,"toan":7.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":153,"site":"Hàng Trạm","lop":"5B1","sbd":"","ten":"Nguyễn Ngọc Kiều Oanh","ns":"12/04/2016","tv":8.0,"toan":7.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":154,"site":"Hàng Trạm","lop":"5B1","sbd":"","ten":"Phạm Minh Quang","ns":"19/05/2016","tv":8.0,"toan":3.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":5.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":155,"site":"Hàng Trạm","lop":"5B1","sbd":"","ten":"Đào Minh Tuấn","ns":"","tv":6.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":156,"site":"Hàng Trạm","lop":"5B1","sbd":"","ten":"Đỗ Phương Thảo","ns":"","tv":7.0,"toan":6.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":157,"site":"Hàng Trạm","lop":"5B1","sbd":"","ten":"Hoàng Minh Trí","ns":"","tv":5.0,"toan":9.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":158,"site":"Hàng Trạm","lop":"5B1","sbd":"","ten":"Nguyễn Mạnh Trường","ns":"","tv":6.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":159,"site":"Hàng Trạm","lop":"5B1","sbd":"","ten":"Hà Thị Nhã Uyên","ns":"","tv":9.0,"toan":9.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":160,"site":"Hàng Trạm","lop":"5B1","sbd":"","ten":"Nguyễn Hoàng Hải Yến","ns":"","tv":9.0,"toan":7.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":161,"site":"Hàng Trạm","lop":"5B2","sbd":"B003","ten":"Đinh Đức Anh","ns":"31/03/2016","tv":8.0,"toan":6.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":162,"site":"Hàng Trạm","lop":"5B2","sbd":"B005","ten":"Nguyễn Đinh Diệp Anh","ns":"27/02/2016","tv":9.0,"toan":4.0,"note":"Có điểm","tvBand":"9–10","toanBand":"<5","tb":6.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":163,"site":"Hàng Trạm","lop":"5B2","sbd":"B009","ten":"Bùi Ngọc Bích","ns":"29/02/2016","tv":5.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":164,"site":"Hàng Trạm","lop":"5B2","sbd":"B013","ten":"Đinh Chí Công","ns":"02/06/2016","tv":9.0,"toan":8.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":165,"site":"Hàng Trạm","lop":"5B2","sbd":"B014","ten":"Trần Mạnh Cường","ns":"26/09/2016","tv":5.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":166,"site":"Hàng Trạm","lop":"5B2","sbd":"B018","ten":"Nguyễn Viết Đạt","ns":"15/01/2016","tv":4.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":167,"site":"Hàng Trạm","lop":"5B2","sbd":"B019","ten":"Hoàng Hải Đăng","ns":"29/02/2016","tv":9.0,"toan":9.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":168,"site":"Hàng Trạm","lop":"5B2","sbd":"B020","ten":"Đinh Trường Giang","ns":"01/09/2016","tv":5.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":169,"site":"Hàng Trạm","lop":"5B2","sbd":"B022","ten":"Nguyễn Ngọc Hân","ns":"01/12/2016","tv":10.0,"toan":7.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":170,"site":"Hàng Trạm","lop":"5B2","sbd":"B024","ten":"Trần Thu Hiền","ns":"02/03/2016","tv":6.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":171,"site":"Hàng Trạm","lop":"5B2","sbd":"","ten":"Nguyễn Vân Hương","ns":"27/03/2016","tv":9.0,"toan":10.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":172,"site":"Hàng Trạm","lop":"5B2","sbd":"","ten":"Nguyễn Bảo Khánh","ns":"26/01/2016","tv":7.0,"toan":5.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":173,"site":"Hàng Trạm","lop":"5B2","sbd":"","ten":"Bùi Dương Lâm","ns":"22/03/2016","tv":9.0,"toan":8.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":174,"site":"Hàng Trạm","lop":"5B2","sbd":"","ten":"Nguyễn Hoàng Lâm","ns":"25/10/2016","tv":4.0,"toan":3.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":175,"site":"Hàng Trạm","lop":"5B2","sbd":"","ten":"Trần Phúc Lâm","ns":"10/07/2016","tv":9.0,"toan":8.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":176,"site":"Hàng Trạm","lop":"5B2","sbd":"","ten":"Trần Diệu Linh","ns":"07/04/2016","tv":4.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":177,"site":"Hàng Trạm","lop":"5B2","sbd":"","ten":"Nguyễn Duy Long","ns":"07/06/2016","tv":9.0,"toan":5.0,"note":"Có điểm","tvBand":"9–10","toanBand":"5–6.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":178,"site":"Hàng Trạm","lop":"5B2","sbd":"","ten":"Đinh Hà Tâm Như","ns":"11/10/2016","tv":9.0,"toan":8.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":179,"site":"Hàng Trạm","lop":"5B2","sbd":"","ten":"Bùi Tấn Phát","ns":"23/08/2016","tv":7.0,"toan":4.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":5.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":180,"site":"Hàng Trạm","lop":"5B2","sbd":"","ten":"Đinh Xuân Phúc","ns":"02/07/2016","tv":8.0,"toan":4.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":6.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":181,"site":"Hàng Trạm","lop":"5B2","sbd":"","ten":"Phạm Thế Quân","ns":"","tv":6.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":182,"site":"Hàng Trạm","lop":"5B2","sbd":"","ten":"Nguyễn Tiến Sang","ns":"","tv":4.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":183,"site":"Hàng Trạm","lop":"5B2","sbd":"","ten":"Hoàng Minh Trí","ns":"","tv":3.0,"toan":8.0,"note":"Có điểm","tvBand":"<5","toanBand":"7–8.9","tb":5.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":184,"site":"Hàng Trạm","lop":"5B2","sbd":"","ten":"Trần Thanh Trúc","ns":"","tv":4.0,"toan":3.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":185,"site":"Hàng Trạm","lop":"5B2","sbd":"","ten":"Phạm Khánh Vân","ns":"","tv":7.0,"toan":7.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":186,"site":"Hàng Trạm","lop":"5B3","sbd":"B001","ten":"Nguyễn Phúc Khánh An","ns":"18/11/2016","tv":9.0,"toan":8.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":187,"site":"Hàng Trạm","lop":"5B3","sbd":"B006","ten":"Nguyễn Quang Anh","ns":"08/10/2016","tv":8.0,"toan":7.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":188,"site":"Hàng Trạm","lop":"5B3","sbd":"B010","ten":"Lưu Bảo Châm","ns":"05/06/2016","tv":4.0,"toan":3.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":189,"site":"Hàng Trạm","lop":"5B3","sbd":"B015","ten":"Đào Thùy Dung","ns":"25/12/2016","tv":8.0,"toan":4.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":6.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":190,"site":"Hàng Trạm","lop":"5B3","sbd":"B016","ten":"Nguyễn Tùng Dương","ns":"14/12/2016","tv":5.0,"toan":2.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":191,"site":"Hàng Trạm","lop":"5B3","sbd":"B017","ten":"Trịnh Hải Dương","ns":"14/06/2016","tv":3.0,"toan":2.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":2.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":192,"site":"Hàng Trạm","lop":"5B3","sbd":"B021","ten":"Vũ Hương Giang","ns":"26/09/2016","tv":4.0,"toan":2.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":193,"site":"Hàng Trạm","lop":"5B3","sbd":"B023","ten":"Phan Thanh Hiền","ns":"29/09/2016","tv":3.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":194,"site":"Hàng Trạm","lop":"5B3","sbd":"","ten":"Nguyễn Huy Hiệp","ns":"11/02/2016","tv":6.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":195,"site":"Hàng Trạm","lop":"5B3","sbd":"","ten":"Hoàng Mạnh Hùng","ns":"26/10/2016","tv":7.0,"toan":5.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":196,"site":"Hàng Trạm","lop":"5B3","sbd":"","ten":"Nguyễn Thị Ngọc Linh","ns":"17/10/2016","tv":7.0,"toan":4.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":5.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":197,"site":"Hàng Trạm","lop":"5B3","sbd":"","ten":"Nguyễn Mai Phương","ns":"19/02/2016","tv":8.0,"toan":5.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":198,"site":"Hàng Trạm","lop":"5B3","sbd":"","ten":"Đỗ Hiếu Quân","ns":"","tv":2.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":199,"site":"Hàng Trạm","lop":"5B3","sbd":"","ten":"Nguyễn Viết Bảo Sơn","ns":"","tv":4.0,"toan":7.0,"note":"Có điểm","tvBand":"<5","toanBand":"7–8.9","tb":5.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":200,"site":"Hàng Trạm","lop":"5B3","sbd":"","ten":"Nguyễn Tài Tâm","ns":"","tv":2.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":3.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":201,"site":"Hàng Trạm","lop":"5B3","sbd":"","ten":"Phạm Thủy Tiên","ns":"","tv":4.0,"toan":3.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":202,"site":"Hàng Trạm","lop":"5B3","sbd":"","ten":"Vũ Ngọc Tùng","ns":"","tv":3.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":203,"site":"Hàng Trạm","lop":"5B3","sbd":"","ten":"Trần Ánh Tuyết","ns":"","tv":6.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":5.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":204,"site":"Hàng Trạm","lop":"5B3","sbd":"","ten":"Đặng Huy Thành","ns":"","tv":5.0,"toan":7.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":205,"site":"Hàng Trạm","lop":"5B3","sbd":"","ten":"Đoàn Đức Thịnh","ns":"","tv":3.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.0,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":206,"site":"Hàng Trạm","lop":"5B3","sbd":"","ten":"Thái Công Vinh","ns":"","tv":2.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":207,"site":"Lạc Thịnh","lop":"5C1","sbd":"C006","ten":"Đỗ Bảo An","ns":"15/11/2016","tv":6.0,"toan":7.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":208,"site":"Lạc Thịnh","lop":"5C1","sbd":"C007","ten":"Trần Bảo An","ns":"20/12/2016","tv":7.0,"toan":7.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":209,"site":"Lạc Thịnh","lop":"5C1","sbd":"C008","ten":"Bùi Phương Anh","ns":"08/02/2016","tv":9.0,"toan":9.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":210,"site":"Lạc Thịnh","lop":"5C1","sbd":"C011","ten":"Ninh Doãn Việt Anh","ns":"05/05/2016","tv":7.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":211,"site":"Lạc Thịnh","lop":"5C1","sbd":"C012","ten":"Nguyễn Ngọc Ánh","ns":"29/02/2016","tv":9.0,"toan":8.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":212,"site":"Lạc Thịnh","lop":"5C1","sbd":"C015","ten":"Bùi Hoàng An Chi","ns":"17/03/2016","tv":9.0,"toan":8.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":213,"site":"Lạc Thịnh","lop":"5C1","sbd":"C017","ten":"Bùi Hải Chí","ns":"02/02/2016","tv":7.0,"toan":8.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":214,"site":"Lạc Thịnh","lop":"5C1","sbd":"C021","ten":"Dương Công Danh","ns":"29/09/2016","tv":6.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":215,"site":"Lạc Thịnh","lop":"5C1","sbd":"C022","ten":"Nguyễn Bảo Diệp","ns":"09/07/2016","tv":8.0,"toan":3.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":5.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":216,"site":"Lạc Thịnh","lop":"5C1","sbd":"","ten":"Nguyễn Tiến Dương","ns":"","tv":4.0,"toan":8.0,"note":"Có điểm","tvBand":"<5","toanBand":"7–8.9","tb":6.0,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":217,"site":"Lạc Thịnh","lop":"5C1","sbd":"","ten":"Ngô Ngọc Hà","ns":"","tv":8.0,"toan":6.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":218,"site":"Lạc Thịnh","lop":"5C1","sbd":"","ten":"Nguyễn Hồng Hạnh","ns":"","tv":5.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":219,"site":"Lạc Thịnh","lop":"5C1","sbd":"","ten":"Nguyễn Phạm Quỳnh Hương","ns":"","tv":8.0,"toan":5.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":220,"site":"Lạc Thịnh","lop":"5C1","sbd":"C050","ten":"Bùi Trung Kiên","ns":"18/02/2016","tv":8.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":221,"site":"Lạc Thịnh","lop":"5C1","sbd":"","ten":"Bùi Đức Khiêm","ns":"","tv":7.0,"toan":8.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":222,"site":"Lạc Thịnh","lop":"5C1","sbd":"C049","ten":"Bùi Anh Khoa","ns":"06/03/2016","tv":9.0,"toan":9.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":223,"site":"Lạc Thịnh","lop":"5C1","sbd":"C057","ten":"Dương Hoàng Linh","ns":"08/12/2016","tv":9.0,"toan":9.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":224,"site":"Lạc Thịnh","lop":"5C1","sbd":"C058","ten":"Phạm Thùy Linh","ns":"17/05/2016","tv":6.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":225,"site":"Lạc Thịnh","lop":"5C1","sbd":"C063","ten":"Dương Đức Mạnh","ns":"08/12/2016","tv":7.0,"toan":7.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":226,"site":"Lạc Thịnh","lop":"5C1","sbd":"C065","ten":"Phạm Hoàng Tuệ Minh","ns":"19/09/2016","tv":8.0,"toan":8.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":227,"site":"Lạc Thịnh","lop":"5C1","sbd":"C067","ten":"Bùi Khánh Nam","ns":"05/09/2016","tv":7.0,"toan":5.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":228,"site":"Lạc Thịnh","lop":"5C1","sbd":"C068","ten":"Bùi Thanh Ngân","ns":"12/01/2016","tv":9.0,"toan":9.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":229,"site":"Lạc Thịnh","lop":"5C1","sbd":"C072","ten":"Quách Bảo Nguyên","ns":"23/02/2014","tv":2.0,"toan":2.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":2.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":230,"site":"Lạc Thịnh","lop":"5C1","sbd":"C080","ten":"Nguyễn Văn Phúc","ns":"09/07/2016","tv":7.0,"toan":8.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":231,"site":"Lạc Thịnh","lop":"5C1","sbd":"C082","ten":"Bùi Thị Thu Phương","ns":"21/11/2016","tv":5.0,"toan":7.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":232,"site":"Lạc Thịnh","lop":"5C1","sbd":"C100","ten":"Nguyễn Mạnh Tiến","ns":"13/04/2016","tv":8.0,"toan":8.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":233,"site":"Lạc Thịnh","lop":"5C1","sbd":"C089","ten":"Bùi Đức Thành","ns":"08/08/2016","tv":6.0,"toan":7.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":234,"site":"Lạc Thịnh","lop":"5C1","sbd":"C092","ten":"Hoàng Phương Thảo","ns":"08/07/2016","tv":7.0,"toan":8.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":235,"site":"Lạc Thịnh","lop":"5C1","sbd":"C101","ten":"Cấn Thu Trang","ns":"18/07/2016","tv":8.0,"toan":10.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":236,"site":"Lạc Thịnh","lop":"5C1","sbd":"C106","ten":"Đặng Nhật Trường","ns":"29/04/2016","tv":9.0,"toan":10.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":237,"site":"Lạc Thịnh","lop":"5C1","sbd":"C111","ten":"Ninh Hoàng Việt","ns":"25/06/2016","tv":7.0,"toan":10.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":238,"site":"Lạc Thịnh","lop":"5C1","sbd":"C114","ten":"Nguyễn Tường Vy","ns":"27/10/2016","tv":5.0,"toan":10.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":239,"site":"Lạc Thịnh","lop":"5C1","sbd":"C113","ten":"Nguyễn Trần Thảo Vy","ns":"28/01/2016","tv":7.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":240,"site":"Lạc Thịnh","lop":"5C2","sbd":"C001","ten":"Bùi Bảo An","ns":"16/08/2016","tv":7.0,"toan":3.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":5.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":241,"site":"Lạc Thịnh","lop":"5C2","sbd":"C002","ten":"Bùi Bình An","ns":"22/12/2016","tv":6.0,"toan":7.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":242,"site":"Lạc Thịnh","lop":"5C2","sbd":"C003","ten":"Bùi Ngọc Bảo An","ns":"11/01/2016","tv":7.0,"toan":8.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":243,"site":"Lạc Thịnh","lop":"5C2","sbd":"C005","ten":"Bùi Trọng An","ns":"11/02/2016","tv":7.0,"toan":3.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":5.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":244,"site":"Lạc Thịnh","lop":"5C2","sbd":"C010","ten":"Bùi Thế Anh","ns":"01/11/2016","tv":6.0,"toan":9.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":245,"site":"Lạc Thịnh","lop":"5C2","sbd":"C014","ten":"Bùi Minh Bảo","ns":"28/04/2016","tv":6.0,"toan":9.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":246,"site":"Lạc Thịnh","lop":"5C2","sbd":"C020","ten":"Bùi Nhật Cường","ns":"18/09/2016","tv":8.0,"toan":7.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":247,"site":"Lạc Thịnh","lop":"5C2","sbd":"C018","ten":"Bùi Anh Chiêu","ns":"25/01/2014","tv":3.0,"toan":6.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":248,"site":"Lạc Thịnh","lop":"5C2","sbd":"C024","ten":"Bùi Thanh Dung","ns":"11/08/2016","tv":5.0,"toan":2.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":249,"site":"Lạc Thịnh","lop":"5C2","sbd":"","ten":"Bùi Đức Duy","ns":"","tv":4.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":250,"site":"Lạc Thịnh","lop":"5C2","sbd":"","ten":"Dương Thuý Hà","ns":"","tv":7.0,"toan":5.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":251,"site":"Lạc Thịnh","lop":"5C2","sbd":"","ten":"Bùi Minh Hiệp","ns":"","tv":4.0,"toan":2.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":252,"site":"Lạc Thịnh","lop":"5C2","sbd":"","ten":"Bùi Thị Thanh Huyền","ns":"","tv":5.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":253,"site":"Lạc Thịnh","lop":"5C2","sbd":"","ten":"Bùi Vương Hưng","ns":"","tv":5.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":254,"site":"Lạc Thịnh","lop":"5C2","sbd":"C051","ten":"Bùi Tuấn Kiệt","ns":"14/08/2016","tv":8.0,"toan":8.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":255,"site":"Lạc Thịnh","lop":"5C2","sbd":"","ten":"Bùi Tiến Khải","ns":"","tv":5.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":256,"site":"Lạc Thịnh","lop":"5C2","sbd":"","ten":"Hoàng Duy Khánh","ns":"","tv":4.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":257,"site":"Lạc Thịnh","lop":"5C2","sbd":"","ten":"Quách Gia Khiêm","ns":"","tv":6.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":258,"site":"Lạc Thịnh","lop":"5C2","sbd":"C052","ten":"Bùi Ngọc Lan","ns":"11/01/2016","tv":5.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":259,"site":"Lạc Thịnh","lop":"5C2","sbd":"C053","ten":"Bùi Bảo Linh","ns":"04/01/2016","tv":7.0,"toan":8.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":260,"site":"Lạc Thịnh","lop":"5C2","sbd":"C055","ten":"Bùi Thị Diệu Linh","ns":"13/10/2016","tv":7.0,"toan":6.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":261,"site":"Lạc Thịnh","lop":"5C2","sbd":"C059","ten":"Bùi Hoàng Long","ns":"04/12/2016","tv":4.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":262,"site":"Lạc Thịnh","lop":"5C2","sbd":"C076","ten":"Nguyễn Thị Yến Nhi","ns":"16/09/2016","tv":8.0,"toan":4.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":6.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":263,"site":"Lạc Thịnh","lop":"5C2","sbd":"C087","ten":"Bùi Công Sình","ns":"02/09/2016","tv":6.0,"toan":7.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":264,"site":"Lạc Thịnh","lop":"5C2","sbd":"C090","ten":"Bùi Phương Thảo","ns":"07/04/2016","tv":7.0,"toan":5.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":265,"site":"Lạc Thịnh","lop":"5C2","sbd":"C091","ten":"Bùi Thị Phương Thảo","ns":"31/08/2016","tv":5.0,"toan":2.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":266,"site":"Lạc Thịnh","lop":"5C2","sbd":"C095","ten":"Bùi Hoàng Thịnh","ns":"18/11/2016","tv":3.0,"toan":2.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":2.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":267,"site":"Lạc Thịnh","lop":"5C2","sbd":"C097","ten":"Quách Thị Thanh Thủy","ns":"09/03/2016","tv":6.0,"toan":3.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":268,"site":"Lạc Thịnh","lop":"5C2","sbd":"C109","ten":"Dương Thảo Uyên","ns":"02/09/2016","tv":9.0,"toan":10.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":269,"site":"Lạc Thịnh","lop":"5C2","sbd":"C116","ten":"Cấn Nguyễn Xuân","ns":"03/07/2016","tv":null,"toan":null,"note":"Vắng/Không thi (HSKT không tham gia thi)","tvBand":"vắng","toanBand":"vắng","tb":null,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":false},{"id":270,"site":"Lạc Thịnh","lop":"5C2","sbd":"C117","ten":"Bùi Thị Bảo Yến","ns":"29/10/2016","tv":7.0,"toan":7.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":271,"site":"Lạc Thịnh","lop":"5C3","sbd":"C004","ten":"Bùi Thế An","ns":"22/02/2016","tv":8.0,"toan":5.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":272,"site":"Lạc Thịnh","lop":"5C3","sbd":"C013","ten":"Bùi Gia Bảo","ns":"22/05/2016","tv":6.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":5.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":273,"site":"Lạc Thịnh","lop":"5C3","sbd":"C016","ten":"Bùi Thùy Chi","ns":"17/05/2016","tv":8.0,"toan":6.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":274,"site":"Lạc Thịnh","lop":"5C3","sbd":"C023","ten":"Phạm Thị Bích Diệp","ns":"07/04/2016","tv":8.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":275,"site":"Lạc Thịnh","lop":"5C3","sbd":"","ten":"Bùi Trọng Đại","ns":"","tv":5.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":276,"site":"Lạc Thịnh","lop":"5C3","sbd":"","ten":"Bùi Thuý Hà","ns":"","tv":4.0,"toan":3.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":277,"site":"Lạc Thịnh","lop":"5C3","sbd":"","ten":"Bùi Minh Hiệp","ns":"","tv":3.0,"toan":8.0,"note":"Có điểm","tvBand":"<5","toanBand":"7–8.9","tb":5.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":278,"site":"Lạc Thịnh","lop":"5C3","sbd":"","ten":"Bùi Mạnh Hùng","ns":"","tv":8.0,"toan":8.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":279,"site":"Lạc Thịnh","lop":"5C3","sbd":"C054","ten":"Bùi Thảo Linh","ns":"19/04/2016","tv":5.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":280,"site":"Lạc Thịnh","lop":"5C3","sbd":"C056","ten":"Bùi Thùy Linh","ns":"01/09/2014","tv":5.0,"toan":3.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":281,"site":"Lạc Thịnh","lop":"5C3","sbd":"C060","ten":"Bùi Tiến Lợi","ns":"19/01/2016","tv":5.0,"toan":2.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":282,"site":"Lạc Thịnh","lop":"5C3","sbd":"C069","ten":"Bùi Chính Nghĩa","ns":"07/09/2016","tv":5.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":283,"site":"Lạc Thịnh","lop":"5C3","sbd":"C075","ten":"Bùi Yến Nhi","ns":"30/10/2016","tv":9.0,"toan":9.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":284,"site":"Lạc Thịnh","lop":"5C3","sbd":"C083","ten":"Phạm Công Bảo Quốc","ns":"15/11/2016","tv":4.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":285,"site":"Lạc Thịnh","lop":"5C3","sbd":"C084","ten":"Bùi Xuân Quý","ns":"22/12/2014","tv":2.0,"toan":3.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":2.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":286,"site":"Lạc Thịnh","lop":"5C3","sbd":"C085","ten":"Bùi Ngọc Quyên","ns":"02/11/2016","tv":7.0,"toan":5.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":287,"site":"Lạc Thịnh","lop":"5C3","sbd":"C086","ten":"Bùi Minh Quyết","ns":"25/04/2016","tv":3.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":288,"site":"Lạc Thịnh","lop":"5C3","sbd":"C107","ten":"Bùi Anh Tuấn","ns":"22/08/2014","tv":4.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":289,"site":"Lạc Thịnh","lop":"5C3","sbd":"C108","ten":"Bùi Anh Tuấn","ns":"17/04/2016","tv":9.0,"toan":9.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":290,"site":"Lạc Thịnh","lop":"5C3","sbd":"C094","ten":"Bùi Minh Thắng","ns":"20/09/2016","tv":null,"toan":null,"note":"Vắng/Không thi (HSKT không tham gia thi)","tvBand":"vắng","toanBand":"vắng","tb":null,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":false},{"id":291,"site":"Lạc Thịnh","lop":"5C3","sbd":"C098","ten":"Bùi Hiền Thương","ns":"26/08/2016","tv":6.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":292,"site":"Lạc Thịnh","lop":"5C3","sbd":"C103","ten":"Bùi Đức Trọng","ns":"01/07/2016","tv":5.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":293,"site":"Lạc Thịnh","lop":"5C3","sbd":"C104","ten":"Phạm Khánh Trung","ns":"27/09/2016","tv":7.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":294,"site":"Lạc Thịnh","lop":"5C3","sbd":"C110","ten":"Bùi Hoàng Việt","ns":"11/05/2016","tv":5.0,"toan":2.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":295,"site":"Lạc Thịnh","lop":"5C3","sbd":"C112","ten":"Bùi Khánh Vy","ns":"24/07/2016","tv":7.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":296,"site":"Lạc Thịnh","lop":"5C3","sbd":"C115","ten":"Bùi Thị Thanh Xuân","ns":"03/05/2016","tv":9.0,"toan":7.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":297,"site":"Lạc Thịnh","lop":"5C4","sbd":"C009","ten":"Bùi Quỳnh Anh","ns":"05/09/2016","tv":6.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":298,"site":"Lạc Thịnh","lop":"5C4","sbd":"C019","ten":"Bùi Thành Công","ns":"01/03/2016","tv":null,"toan":null,"note":"Vắng/Không thi (Nghỉ thi)","tvBand":"vắng","toanBand":"vắng","tb":null,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":false},{"id":299,"site":"Lạc Thịnh","lop":"5C4","sbd":"","ten":"Bùi Đức Duy","ns":"","tv":4.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":300,"site":"Lạc Thịnh","lop":"5C4","sbd":"","ten":"Bùi Khánh Duy","ns":"","tv":4.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":301,"site":"Lạc Thịnh","lop":"5C4","sbd":"","ten":"Quách Hữu Duy","ns":"","tv":null,"toan":null,"note":"Vắng/Không thi (Vắng)","tvBand":"vắng","toanBand":"vắng","tb":null,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":false},{"id":302,"site":"Lạc Thịnh","lop":"5C4","sbd":"","ten":"Bùi Văn Thành Đạt","ns":"","tv":4.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":303,"site":"Lạc Thịnh","lop":"5C4","sbd":"","ten":"Bùi Thị Khánh Hoà","ns":"","tv":7.0,"toan":4.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":5.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":304,"site":"Lạc Thịnh","lop":"5C4","sbd":"","ten":"Đinh Thị Bích Hồng","ns":"","tv":3.0,"toan":1.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":2.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":305,"site":"Lạc Thịnh","lop":"5C4","sbd":"","ten":"Bùi Thanh Huyền","ns":"","tv":5.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":306,"site":"Lạc Thịnh","lop":"5C4","sbd":"C061","ten":"Bùi Thị Khánh Ly","ns":"18/01/2016","tv":7.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":307,"site":"Lạc Thịnh","lop":"5C4","sbd":"C062","ten":"Bùi Đức Mạnh","ns":"28/11/2016","tv":7.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":308,"site":"Lạc Thịnh","lop":"5C4","sbd":"C064","ten":"Nguyễn Nhật Minh","ns":"14/12/2016","tv":4.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":309,"site":"Lạc Thịnh","lop":"5C4","sbd":"C066","ten":"Bùi Bảo Nam","ns":"17/05/2016","tv":4.0,"toan":8.0,"note":"Có điểm","tvBand":"<5","toanBand":"7–8.9","tb":6.0,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":310,"site":"Lạc Thịnh","lop":"5C4","sbd":"C077","ten":"Bùi Lê Nư","ns":"25/07/2016","tv":5.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":311,"site":"Lạc Thịnh","lop":"5C4","sbd":"C070","ten":"Bùi Thị Kim Ngọc","ns":"25/06/2016","tv":5.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":312,"site":"Lạc Thịnh","lop":"5C4","sbd":"C071","ten":"Bùi Thiên Kim Bảo Ngọc","ns":"21/05/2016","tv":4.0,"toan":6.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":5.0,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":313,"site":"Lạc Thịnh","lop":"5C4","sbd":"C073","ten":"Bùi Thành Nhân","ns":"16/03/2016","tv":5.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":314,"site":"Lạc Thịnh","lop":"5C4","sbd":"C074","ten":"Bùi Thị Vân Nhi","ns":"16/02/2016","tv":8.0,"toan":7.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":315,"site":"Lạc Thịnh","lop":"5C4","sbd":"C078","ten":"Bùi Kiều Oanh","ns":"11/07/2016","tv":7.0,"toan":7.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":316,"site":"Lạc Thịnh","lop":"5C4","sbd":"C079","ten":"Bùi Hải Phong","ns":"14/09/2016","tv":5.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":317,"site":"Lạc Thịnh","lop":"5C4","sbd":"C081","ten":"Bùi Nhã Phương","ns":"25/11/2016","tv":4.0,"toan":7.0,"note":"Có điểm","tvBand":"<5","toanBand":"7–8.9","tb":5.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":318,"site":"Lạc Thịnh","lop":"5C4","sbd":"C088","ten":"Bùi Minh Tâm","ns":"12/12/2016","tv":3.0,"toan":7.0,"note":"Có điểm","tvBand":"<5","toanBand":"7–8.9","tb":5.0,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":319,"site":"Lạc Thịnh","lop":"5C4","sbd":"C099","ten":"Bùi Công Tiến","ns":"21/09/2016","tv":4.0,"toan":6.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":5.0,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":320,"site":"Lạc Thịnh","lop":"5C4","sbd":"C093","ten":"Bùi Đức Thắng","ns":"21/03/2016","tv":4.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":321,"site":"Lạc Thịnh","lop":"5C4","sbd":"C096","ten":"Bùi Trường Thịnh","ns":"06/09/2016","tv":2.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":3.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":322,"site":"Lạc Thịnh","lop":"5C4","sbd":"C102","ten":"Bùi Minh Trí","ns":"28/10/2016","tv":3.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.0,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":323,"site":"Lạc Thịnh","lop":"5C4","sbd":"C105","ten":"Quách Thành Trung","ns":"12/11/2016","tv":5.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":324,"site":"Phú Lai","lop":"5D1","sbd":"D002","ten":"Bùi Thục An","ns":"","tv":9.0,"toan":7.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":325,"site":"Phú Lai","lop":"5D1","sbd":"D003","ten":"Bùi Hải Anh","ns":"","tv":9.0,"toan":8.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":326,"site":"Phú Lai","lop":"5D1","sbd":"D006","ten":"Bùi Thùy Chi","ns":"","tv":8.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":327,"site":"Phú Lai","lop":"5D1","sbd":"D008","ten":"Bùi Thúy Diệu","ns":"","tv":5.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":328,"site":"Phú Lai","lop":"5D1","sbd":"D009","ten":"Bùi Minh Đạt","ns":"","tv":9.0,"toan":10.0,"note":"Có điểm","tvBand":"9–10","toanBand":"9–10","tb":9.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":329,"site":"Phú Lai","lop":"5D1","sbd":"D011","ten":"Bùi Thị Thu Hà","ns":"","tv":9.0,"toan":8.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":330,"site":"Phú Lai","lop":"5D1","sbd":"D014","ten":"Bùi Thị Thanh Hiền","ns":"","tv":5.0,"toan":9.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"9–10","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":331,"site":"Phú Lai","lop":"5D1","sbd":"D016","ten":"Bùi Khánh Hòa","ns":"","tv":8.0,"toan":8.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":332,"site":"Phú Lai","lop":"5D1","sbd":"D020","ten":"Bùi Khánh Hưng","ns":"","tv":6.0,"toan":8.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":333,"site":"Phú Lai","lop":"5D1","sbd":"D023","ten":"Bùi Phương Linh","ns":"","tv":9.0,"toan":8.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":334,"site":"Phú Lai","lop":"5D1","sbd":"","ten":"Bùi Trà My","ns":"","tv":7.0,"toan":3.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":5.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":335,"site":"Phú Lai","lop":"5D1","sbd":"","ten":"Đặng H. Bảo Ngoc","ns":"","tv":6.0,"toan":3.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":336,"site":"Phú Lai","lop":"5D1","sbd":"","ten":"Bùi Thị Thảo Nguyên","ns":"","tv":5.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":337,"site":"Phú Lai","lop":"5D1","sbd":"","ten":"Bùi Khả Phát","ns":"","tv":4.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":338,"site":"Phú Lai","lop":"5D1","sbd":"","ten":"Bùi Hữu Phước","ns":"","tv":6.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":5.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":339,"site":"Phú Lai","lop":"5D1","sbd":"","ten":"Bùi Trọng Phước","ns":"","tv":4.0,"toan":7.0,"note":"Có điểm","tvBand":"<5","toanBand":"7–8.9","tb":5.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":340,"site":"Phú Lai","lop":"5D1","sbd":"","ten":"Bùi Minh Quân","ns":"","tv":4.0,"toan":4.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":341,"site":"Phú Lai","lop":"5D1","sbd":"","ten":"Bùi Thị Hồng Sen","ns":"","tv":7.0,"toan":4.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":5.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":342,"site":"Phú Lai","lop":"5D1","sbd":"","ten":"Bùi Viết Tiến","ns":"","tv":7.0,"toan":4.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":5.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":343,"site":"Phú Lai","lop":"5D1","sbd":"","ten":"Bùi Đức Tuyên","ns":"","tv":7.0,"toan":8.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":344,"site":"Phú Lai","lop":"5D1","sbd":"","ten":"Bùi Minh Tuyển","ns":"","tv":5.0,"toan":2.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":345,"site":"Phú Lai","lop":"5D1","sbd":"","ten":"Bùi Đức Thắng","ns":"","tv":4.0,"toan":3.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.5,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":346,"site":"Phú Lai","lop":"5D1","sbd":"","ten":"Đinh Thị Ánh Viên","ns":"","tv":5.0,"toan":7.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":347,"site":"Phú Lai","lop":"5D1","sbd":"","ten":"Bùi Thành Vinh","ns":"","tv":5.0,"toan":3.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":348,"site":"Phú Lai","lop":"5D2","sbd":"D001","ten":"Bùi Hoài An","ns":"","tv":8.0,"toan":7.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":349,"site":"Phú Lai","lop":"5D2","sbd":"D004","ten":"Bùi Hà Gia Bảo","ns":"","tv":5.0,"toan":7.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":350,"site":"Phú Lai","lop":"5D2","sbd":"D005","ten":"Bùi Thiên Bảo","ns":"","tv":4.0,"toan":2.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":3.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":351,"site":"Phú Lai","lop":"5D2","sbd":"D007","ten":"Bùi Thị Thanh Chúc","ns":"","tv":5.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":352,"site":"Phú Lai","lop":"5D2","sbd":"D010","ten":"Bùi Tiến Được","ns":"","tv":3.0,"toan":6.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":353,"site":"Phú Lai","lop":"5D2","sbd":"D012","ten":"Bùi Thu Hằng","ns":"","tv":2.0,"toan":2.0,"note":"Có điểm","tvBand":"<5","toanBand":"<5","tb":2.0,"dat2":false,"yeu2":true,"lechToan":false,"lechTV":false},{"id":354,"site":"Phú Lai","lop":"5D2","sbd":"D013","ten":"Lâm Minh Hằng","ns":"","tv":8.0,"toan":6.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"5–6.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":355,"site":"Phú Lai","lop":"5D2","sbd":"D015","ten":"Bùi Hồng Hoa","ns":"","tv":7.0,"toan":9.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"9–10","tb":8.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":356,"site":"Phú Lai","lop":"5D2","sbd":"D017","ten":"Bùi Chí Hùng","ns":"","tv":6.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":357,"site":"Phú Lai","lop":"5D2","sbd":"D018","ten":"Bùi Đức Huy","ns":"","tv":5.0,"toan":3.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.0,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":358,"site":"Phú Lai","lop":"5D2","sbd":"D019","ten":"Bùi Ngọc Huyền","ns":"","tv":7.0,"toan":7.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"7–8.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":359,"site":"Phú Lai","lop":"5D2","sbd":"D021","ten":"Bùi Minh Hưng","ns":"","tv":5.0,"toan":6.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":360,"site":"Phú Lai","lop":"5D2","sbd":"D022","ten":"Bùi Nam Khánh","ns":"","tv":5.0,"toan":7.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"7–8.9","tb":6.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":361,"site":"Phú Lai","lop":"5D2","sbd":"D024","ten":"Phạm Phương Linh","ns":"","tv":6.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":362,"site":"Phú Lai","lop":"5D2","sbd":"","ten":"Nguyễn Thị Lan Phương","ns":"","tv":9.0,"toan":5.0,"note":"Có điểm","tvBand":"9–10","toanBand":"5–6.9","tb":7.0,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":363,"site":"Phú Lai","lop":"5D2","sbd":"","ten":"Bùi Minh Tiến","ns":"","tv":4.0,"toan":5.0,"note":"Có điểm","tvBand":"<5","toanBand":"5–6.9","tb":4.5,"dat2":false,"yeu2":false,"lechToan":false,"lechTV":true},{"id":364,"site":"Phú Lai","lop":"5D2","sbd":"","ten":"Bùi Thị Cát Tường","ns":"","tv":7.0,"toan":4.0,"note":"Có điểm","tvBand":"7–8.9","toanBand":"<5","tb":5.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false},{"id":365,"site":"Phú Lai","lop":"5D2","sbd":"","ten":"Bùi Thanh Thúy","ns":"","tv":6.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":366,"site":"Phú Lai","lop":"5D2","sbd":"","ten":"Bùi Minh Thương","ns":"","tv":6.0,"toan":5.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"5–6.9","tb":5.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":367,"site":"Phú Lai","lop":"5D2","sbd":"","ten":"Bùi Quốc Trọng","ns":"","tv":9.0,"toan":8.0,"note":"Có điểm","tvBand":"9–10","toanBand":"7–8.9","tb":8.5,"dat2":true,"yeu2":false,"lechToan":false,"lechTV":false},{"id":368,"site":"Phú Lai","lop":"5D2","sbd":"","ten":"Bùi Công Vinh","ns":"","tv":5.0,"toan":4.0,"note":"Có điểm","tvBand":"5–6.9","toanBand":"<5","tb":4.5,"dat2":false,"yeu2":false,"lechToan":true,"lechTV":false}];
+const LOP_ORDER=['5A1','5A2','5A3','5A4','5B1','5B2','5B3','5C1','5C2','5C3','5C4','5D1','5D2'];
+const SITE_ORDER=['Yên Lạc','Hàng Trạm','Lạc Thịnh','Phú Lai'];
+const charts={};
+let state={site:'all',lop:'all',risk:'all',sort:'tb-desc',search:'',page:1};
+const PAGE=25;
+
+function scored(list){return list.filter(s=>s.tv!=null&&s.toan!=null)}
+function mean(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0}
+function fmt(n,d=2){return n==null?'—':Number(n).toFixed(d).replace(/\.00$/,'')}
+function pct(a,b){return b?((100*a/b).toFixed(1)+'%'):'—'}
+
+function getFiltered(){
+  let arr=STUDENTS.slice();
+  if(state.site!=='all') arr=arr.filter(s=>s.site===state.site);
+  if(state.lop!=='all') arr=arr.filter(s=>s.lop===state.lop);
+  if(state.risk==='dat2') arr=arr.filter(s=>s.dat2);
+  else if(state.risk==='yeu2') arr=arr.filter(s=>s.yeu2);
+  else if(state.risk==='lechToan') arr=arr.filter(s=>s.lechToan);
+  else if(state.risk==='lechTV') arr=arr.filter(s=>s.lechTV);
+  else if(state.risk==='htt') arr=arr.filter(s=>(s.tv!=null&&s.tv>=9)||(s.toan!=null&&s.toan>=9));
+  if(state.search){
+    const q=state.search.toLowerCase();
+    arr=arr.filter(s=>(s.ten||'').toLowerCase().includes(q)||(s.sbd||'').toLowerCase().includes(q)||(s.lop||'').toLowerCase().includes(q));
+  }
+  const sc=scored(arr);
+  const key=state.sort;
+  arr.sort((a,b)=>{
+    if(key==='name') return (a.ten||'').localeCompare(b.ten||'','vi');
+    if(key==='lop') return LOP_ORDER.indexOf(a.lop)-LOP_ORDER.indexOf(b.lop)||(a.ten||'').localeCompare(b.ten||'','vi');
+    const av=a.tb, bv=b.tb;
+    if(key==='tb-asc') return (av??99)-(bv??99);
+    if(key==='tv-desc') return (b.tv??-1)-(a.tv??-1);
+    if(key==='toan-desc') return (b.toan??-1)-(a.toan??-1);
+    return (bv??-1)-(av??-1);
+  });
+  return arr;
+}
+
+function doughnutGrad(stops){
+  return (ctx)=>{
+    const chart=ctx.chart,{ctx:c,chartArea}=chart;
+    if(!chartArea) return stops[1]||stops[0];
+    const g=c.createRadialGradient(chartArea.left+chartArea.width/2,chartArea.top+chartArea.height/2,4,
+      chartArea.left+chartArea.width/2,chartArea.top+chartArea.height/2,Math.min(chartArea.width,chartArea.height)/2);
+    stops.forEach((col,i)=>g.addColorStop(i/(stops.length-1||1),col));
+    return g;
+  };
+}
+function barGrad(stops){
+  return (ctx)=>{
+    const chart=ctx.chart,{ctx:c,chartArea}=chart;
+    if(!chartArea) return stops[1]||stops[0];
+    const g=c.createLinearGradient(0,chartArea.bottom,0,chartArea.top);
+    g.addColorStop(0,stops[0]); g.addColorStop(.5,stops[1]||stops[0]); g.addColorStop(1,stops[2]||stops[1]||stops[0]);
+    return g;
+  };
+}
+function makeChart(id,cfg){
+  if(charts[id]) charts[id].destroy();
+  const el=document.getElementById(id); if(!el) return;
+  charts[id]=new Chart(el,cfg);
+}
+
+function histBins(list, key){
+  const bins=Array(11).fill(0);
+  list.forEach(s=>{
+    const v=s[key]; if(v==null) return;
+    const i=Math.min(10, Math.max(0, Math.floor(v)));
+    bins[i]++;
+  });
+  return bins;
+}
+
+function renderKPI(list){
+  const sc=scored(list);
+  const n=sc.length;
+  const dtbTV=mean(sc.map(s=>s.tv));
+  const dtbToan=mean(sc.map(s=>s.toan));
+  const dat2=sc.filter(s=>s.dat2).length;
+  const yeu2=sc.filter(s=>s.yeu2).length;
+  const datTV=sc.filter(s=>s.tv>=5).length;
+  const datToan=sc.filter(s=>s.toan>=5).length;
+  document.getElementById('kpiGrid').innerHTML=`
+    <div class="glass kpi"><div class="kpi-val c0">${n}</div><div class="kpi-label">HS có điểm</div></div>
+    <div class="glass kpi"><div class="kpi-val c1">${fmt(dtbTV)}</div><div class="kpi-label">ĐTB Tiếng Việt</div></div>
+    <div class="glass kpi"><div class="kpi-val c2">${fmt(dtbToan)}</div><div class="kpi-label">ĐTB Toán</div></div>
+    <div class="glass kpi"><div class="kpi-val c4">${pct(dat2,n)}</div><div class="kpi-label">Đạt cả 2 môn</div></div>
+    <div class="glass kpi"><div class="kpi-val c0">${pct(datTV,n)}</div><div class="kpi-label">Đạt TV (≥5)</div></div>
+    <div class="glass kpi"><div class="kpi-val c3">${yeu2}</div><div class="kpi-label">Yếu cả 2 môn</div></div>`;
+}
+
+function stdev(arr){
+  if(!arr.length) return 0;
+  const m=mean(arr);
+  return Math.sqrt(arr.reduce((s,x)=>s+(x-m)*(x-m),0)/arr.length);
+}
+function median(arr){
+  if(!arr.length) return 0;
+  const a=[...arr].sort((x,y)=>x-y);
+  const mid=Math.floor(a.length/2);
+  return a.length%2?a[mid]:(a[mid-1]+a[mid])/2;
+}
+function bandCount(list,key){
+  const b={'<5':0,'5–6.9':0,'7–8.9':0,'9–10':0};
+  list.forEach(s=>{
+    const v=s[key]; if(v==null) return;
+    if(v<5) b['<5']++; else if(v<7) b['5–6.9']++; else if(v<9) b['7–8.9']++; else b['9–10']++;
+  });
+  return b;
+}
+function renderSci(list){
+  const sc=scored(list);
+  const tvs=sc.map(s=>s.tv), tos=sc.map(s=>s.toan);
+  const el=document.getElementById('sciStrip');
+  if(!el) return;
+  el.innerHTML=`
+    <div class="glass sci-item"><div class="lab">Trung vị TV</div><div class="val" style="color:var(--violet)">${fmt(median(tvs))}</div></div>
+    <div class="glass sci-item"><div class="lab">Trung vị Toán</div><div class="val" style="color:var(--amber)">${fmt(median(tos))}</div></div>
+    <div class="glass sci-item"><div class="lab">Độ lệch chuẩn TV</div><div class="val" style="color:var(--teal2)">${fmt(stdev(tvs))}</div></div>
+    <div class="glass sci-item"><div class="lab">Độ lệch chuẩn Toán</div><div class="val" style="color:var(--rose)">${fmt(stdev(tos))}</div></div>`;
+}
+function renderCharts(list){
+  const sc=scored(list);
+  renderSci(list);
+  const tick={color:'#9fb0c7',font:{size:10}};
+  const grid={color:'rgba(255,255,255,.06)'};
+  const labels=[...Array(11)].map((_,i)=>String(i));
+  const hTV=histBins(sc,'tv'), hTo=histBins(sc,'toan');
+  makeChart('cTV',{type:'bar',data:{labels,datasets:[{data:hTV,backgroundColor:barGrad(['#4c1d95','#a78bfa','#f5d0fe']),borderRadius:8,borderSkipped:false,borderWidth:1,borderColor:'rgba(15,23,42,.35)'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:tick,grid:{display:false},title:{display:true,text:'Điểm',color:'#94a3b8',font:{size:10}}},y:{ticks:tick,grid,beginAtZero:true,title:{display:true,text:'Số HS',color:'#94a3b8',font:{size:10}}}}}});
+  makeChart('cToan',{type:'bar',data:{labels,datasets:[{data:hTo,backgroundColor:barGrad(['#78350f','#fbbf24','#fef9c3']),borderRadius:8,borderSkipped:false,borderWidth:1,borderColor:'rgba(15,23,42,.35)'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:tick,grid:{display:false},title:{display:true,text:'Điểm',color:'#94a3b8',font:{size:10}}},y:{ticks:tick,grid,beginAtZero:true,title:{display:true,text:'Số HS',color:'#94a3b8',font:{size:10}}}}}});
+  document.getElementById('insTV').textContent=`Mode ~${hTV.indexOf(Math.max(...hTV))}đ · Me ${fmt(median(sc.map(s=>s.tv)))} · SD ${fmt(stdev(sc.map(s=>s.tv)))} · Đạt ≥5: ${pct(sc.filter(s=>s.tv>=5).length,sc.length)}`;
+  document.getElementById('insToan').textContent=`Mode ~${hTo.indexOf(Math.max(...hTo))}đ · Me ${fmt(median(sc.map(s=>s.toan)))} · SD ${fmt(stdev(sc.map(s=>s.toan)))} · Đạt ≥5: ${pct(sc.filter(s=>s.toan>=5).length,sc.length)}`;
+
+  // Donuts
+  const bTV=bandCount(sc,'tv'), bTo=bandCount(sc,'toan');
+  const bandLabels=['<5','5–6.9','7–8.9','9–10'];
+  const bandStops=[['#9f1239','#fb7185','#fecdd3'],['#1e3a8a','#60a5fa','#dbeafe'],['#0f766e','#2dd4bf','#ccfbf1'],['#713f12','#fbbf24','#fef9c3']];
+  const dOpts={responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{color:'#cbd5e1',boxWidth:10,font:{size:10},padding:8}}}};
+  makeChart('cDonutTV',{type:'doughnut',data:{labels:bandLabels,datasets:[{data:bandLabels.map(k=>bTV[k]),
+    backgroundColor:(ctx)=>doughnutGrad(bandStops[ctx.dataIndex%bandStops.length])(ctx),borderWidth:2,borderColor:'rgba(15,23,42,.5)',hoverOffset:8}]},options:dOpts});
+  makeChart('cDonutToan',{type:'doughnut',data:{labels:bandLabels,datasets:[{data:bandLabels.map(k=>bTo[k]),
+    backgroundColor:(ctx)=>doughnutGrad(bandStops[(ctx.dataIndex+1)%bandStops.length])(ctx),borderWidth:2,borderColor:'rgba(15,23,42,.5)',hoverOffset:8}]},options:dOpts});
+  document.getElementById('insDonutTV').textContent=`HTT 9–10: ${bTV['9–10']} HS (${pct(bTV['9–10'],sc.length)}) · Chưa đạt: ${bTV['<5']}`;
+  document.getElementById('insDonutToan').textContent=`HTT 9–10: ${bTo['9–10']} HS (${pct(bTo['9–10'],sc.length)}) · Chưa đạt: ${bTo['<5']}`;
+
+  // Radar by site
+  const bySite={};
+  SITE_ORDER.forEach(si=>bySite[si]={tv:[],to:[],dat2:0,n:0,htt:0,yeu2:0});
+  sc.forEach(s=>{
+    const si=s.site; if(!bySite[si]) return;
+    bySite[si].tv.push(s.tv); bySite[si].to.push(s.toan); bySite[si].n++;
+    if(s.dat2) bySite[si].dat2++;
+    if(s.yeu2) bySite[si].yeu2++;
+    if((s.tv>=9)||(s.toan>=9)) bySite[si].htt++;
+  });
+  const sites=SITE_ORDER.filter(si=>bySite[si].n>0);
+  const radarAxes=['ĐTB TV','ĐTB Toán','% Đạt 2M','% HTT','% Không yếu kép'];
+  const siteColors=['rgba(34,211,238,.55)','rgba(251,191,36,.55)','rgba(192,132,252,.55)','rgba(52,211,153,.55)'];
+  const siteBorders=['#22d3ee','#fbbf24','#c084fc','#34d399'];
+  makeChart('cRadar',{type:'radar',data:{
+    labels:radarAxes,
+    datasets:sites.map((si,i)=>{
+      const d=bySite[si];
+      return {
+        label:si,
+        data:[
+          mean(d.tv)*10,
+          mean(d.to)*10,
+          d.n?100*d.dat2/d.n:0,
+          d.n?100*d.htt/d.n:0,
+          d.n?100*(d.n-d.yeu2)/d.n:0
+        ],
+        backgroundColor:siteColors[i%siteColors.length],
+        borderColor:siteBorders[i%siteBorders.length],
+        borderWidth:2,
+        pointBackgroundColor:siteBorders[i%siteBorders.length],
+        pointRadius:3
+      };
+    })
+  },options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{color:'#cbd5e1',boxWidth:10,font:{size:10},padding:8}}},
+    scales:{r:{min:0,max:100,ticks:{display:false},grid:{color:'rgba(255,255,255,.08)'},
+      angleLines:{color:'rgba(255,255,255,.1)'},pointLabels:{color:'#cbd5e1',font:{size:10}}}}}});
+  document.getElementById('insRadar').textContent=`Trục ĐTB×10 đồng thang 0–100 với % · So sánh 4 điểm trường`;
+
+  // Class bars
+  const byLop={};
+  LOP_ORDER.forEach(l=>{byLop[l]={tv:[],to:[],n:0,dat2:0}});
+  sc.forEach(s=>{
+    if(!byLop[s.lop]) return;
+    byLop[s.lop].tv.push(s.tv); byLop[s.lop].to.push(s.toan); byLop[s.lop].n++;
+    if(s.dat2) byLop[s.lop].dat2++;
+  });
+  const lops=LOP_ORDER.filter(l=>byLop[l].n>0);
+  const dtb2=lops.map(l=>(mean(byLop[l].tv)+mean(byLop[l].to))/2);
+  const colors=lops.map((_,i)=>['#22d3ee','#60a5fa','#a78bfa','#f472b6','#fbbf24','#34d399','#fb7185','#38bdf8','#c084fc','#a3e635','#f97316','#2dd4bf','#e879f9'][i%13]);
+  makeChart('cLop',{type:'bar',data:{labels:lops,datasets:[{data:dtb2,backgroundColor:colors,borderRadius:8,borderSkipped:false,borderWidth:1,borderColor:'rgba(15,23,42,.3)'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{...tick,font:{size:9},maxRotation:40},grid:{display:false}},y:{ticks:tick,grid,min:0,max:10}}}});
+  const best=lops.length?lops[dtb2.indexOf(Math.max(...dtb2))]:null;
+  document.getElementById('insLop').textContent=best?`Cao nhất: ${best} (${fmt(Math.max(...dtb2))}) · Thấp nhất: ${lops[dtb2.indexOf(Math.min(...dtb2))]} (${fmt(Math.min(...dtb2))})`:'—';
+
+  makeChart('cPct',{type:'bar',data:{labels:lops,datasets:[
+    {label:'% Đạt 2 môn',data:lops.map(l=>byLop[l].n?100*byLop[l].dat2/byLop[l].n:0),backgroundColor:barGrad(['#0e7490','#22d3ee','#a5f3fc']),borderRadius:8,borderSkipped:false}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{...tick,font:{size:9},maxRotation:40},grid:{display:false}},y:{ticks:tick,grid,min:0,max:100}}}});
+  document.getElementById('insPct').textContent=`Toàn lọc: ${pct(sc.filter(s=>s.dat2).length,sc.length)} đạt cả 2 môn`;
+
+  // Scatter TV vs Toán
+  const pts=sc.map(s=>({x:s.tv,y:s.toan}));
+  makeChart('cScatter',{type:'scatter',data:{datasets:[{
+    data:pts,
+    backgroundColor:'rgba(34,211,238,.45)',
+    borderColor:'rgba(103,232,249,.8)',
+    pointRadius:4,pointHoverRadius:6
+  }]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+    tooltip:{callbacks:{label:(c)=>` TV ${c.raw.x} · Toán ${c.raw.y}`}}},
+    scales:{
+      x:{min:0,max:10,title:{display:true,text:'Tiếng Việt',color:'#a78bfa',font:{size:11}},ticks:tick,grid},
+      y:{min:0,max:10,title:{display:true,text:'Toán',color:'#fbbf24',font:{size:11}},ticks:tick,grid}
+    }}});
+  document.getElementById('insScatter').textContent=`Mỗi điểm = 1 HS · Góc trên-phải: giỏi 2 môn · Góc dưới-trái: yếu kép`;
+}
+
+function renderRank(list){
+  const sc=scored(list);
+  const byLop={};
+  LOP_ORDER.forEach(l=>byLop[l]={tv:[],to:[],n:0,dat2:0,yeu2:0,site:''});
+  sc.forEach(s=>{
+    if(!byLop[s.lop]) return;
+    byLop[s.lop].tv.push(s.tv); byLop[s.lop].to.push(s.toan);
+    byLop[s.lop].n++; byLop[s.lop].site=s.site;
+    if(s.dat2) byLop[s.lop].dat2++;
+    if(s.yeu2) byLop[s.lop].yeu2++;
+  });
+  const rows=LOP_ORDER.filter(l=>byLop[l].n).map(l=>{
+    const d=byLop[l];
+    return {lop:l,site:d.site,n:d.n,dtb:(mean(d.tv)+mean(d.to))/2,pct:d.n?d.dat2/d.n:0,yeu2:d.yeu2};
+  }).sort((a,b)=>b.dtb-a.dtb);
+  document.getElementById('rankList').innerHTML=rows.map((r,i)=>`
+    <div class="rank-item ${i<3?'top':''} ${r.pct<.5?'danger':''}">
+      <div class="rank-n">#${i+1}</div>
+      <div><div class="rank-name">${r.lop}</div><div class="rank-meta">${r.site} · ${r.n} HS · Đạt 2M ${pct(r.pct*r.n,r.n)} · Yếu kép ${r.yeu2}</div></div>
+      <div class="rank-score">${fmt(r.dtb)}</div>
+    </div>`).join('');
+}
+
+function renderMatrix(list){
+  const sc=scored(list);
+  const rows=LOP_ORDER.filter(l=>sc.some(s=>s.lop===l));
+  const cols=[
+    {k:'n',l:'Có điểm'},
+    {k:'dtb',l:'ĐTB 2M'},
+    {k:'dat2',l:'Đạt 2M'},
+    {k:'yeu2',l:'Yếu kép'},
+    {k:'lechToan',l:'Lệch Toán'},
+    {k:'lechTV',l:'Lệch TV'},
+    {k:'htt',l:'≥9 1 môn'}
+  ];
+  let html=`<thead><tr><th>Lớp</th>${cols.map(c=>`<th>${c.l}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach(lop=>{
+    const g=sc.filter(s=>s.lop===lop);
+    const n=g.length;
+    const dtb=mean(g.map(s=>s.tb));
+    const dat2=g.filter(s=>s.dat2).length;
+    const yeu2=g.filter(s=>s.yeu2).length;
+    const lechToan=g.filter(s=>s.lechToan).length;
+    const lechTV=g.filter(s=>s.lechTV).length;
+    const htt=g.filter(s=>(s.tv>=9)||(s.toan>=9)).length;
+    const vals={n, dtb:fmt(dtb), dat2, yeu2, lechToan, lechTV, htt};
+    html+=`<tr><td>${lop}</td>`;
+    cols.forEach(c=>{
+      let v=vals[c.k];
+      let cls='pill';
+      if(c.k==='yeu2'&&v>0) cls+=' bad';
+      else if(c.k==='dat2'&&n&&v/n>=.8) cls+=' good';
+      else if(c.k==='dat2'&&n&&v/n<.5) cls+=' warn';
+      html+=`<td><span class="${cls}">${v}</span></td>`;
+    });
+    html+=`</tr>`;
+  });
+  html+=`</tbody>`;
+  document.getElementById('mxTable').innerHTML=html;
+  document.getElementById('mxInsight').textContent=`${rows.length} lớp · ${sc.length} HS trong bộ lọc · Yếu kép = TV&Toán <5`;
+}
+
+function renderList(list){
+  const total=list.length;
+  const pages=Math.max(1,Math.ceil(total/PAGE));
+  if(state.page>pages) state.page=pages;
+  const start=(state.page-1)*PAGE;
+  const page=list.slice(start,start+PAGE);
+  document.getElementById('stuList').innerHTML=page.map(s=>{
+    const ini=(s.ten||'?').split(/\s+/).slice(-1)[0].slice(0,1);
+    const badges=[];
+    if(s.dat2) badges.push('<span class="badge ok">Đạt 2M</span>');
+    if(s.yeu2) badges.push('<span class="badge no">Yếu kép</span>');
+    if(s.lechToan) badges.push('<span class="badge no">Lệch Toán</span>');
+    if(s.lechTV) badges.push('<span class="badge no">Lệch TV</span>');
+    return `<div class="stu-card" data-id="${s.id}">
+      <div class="stu-av">${ini}</div>
+      <div>
+        <div class="stu-name">${s.ten}</div>
+        <div class="stu-meta">${s.lop} · ${s.site}${s.sbd?' · '+s.sbd:''}</div>
+        <div style="margin-top:3px">${badges.join('')}</div>
+      </div>
+      <div class="stu-scores"><div class="tv">TV ${s.tv??'—'}</div><div class="to">Toán ${s.toan??'—'}</div><div style="color:var(--muted);font-size:.62rem">TB ${s.tb??'—'}</div></div>
+    </div>`;
+  }).join('')||'<div class="insight">Không có học sinh trong bộ lọc</div>';
+  document.querySelectorAll('.stu-card').forEach(el=>{
+    el.onclick=()=>openModal(+el.dataset.id);
+  });
+  document.getElementById('pager').innerHTML=`
+    <button type="button" ${state.page<=1?'disabled':''} id="pgPrev">‹</button>
+    <span>Trang ${state.page}/${pages} · ${total} HS</span>
+    <button type="button" ${state.page>=pages?'disabled':''} id="pgNext">›</button>`;
+  const prev=document.getElementById('pgPrev'), next=document.getElementById('pgNext');
+  if(prev) prev.onclick=()=>{state.page--;apply();};
+  if(next) next.onclick=()=>{state.page++;apply();};
+}
+
+function openModal(id){
+  const s=STUDENTS.find(x=>x.id===id); if(!s) return;
+  document.getElementById('modal').innerHTML=`
+    <h2>${s.ten}</h2>
+    <div class="sub">${s.lop} · ${s.site}${s.sbd?' · SBD '+s.sbd:''}</div>
+    <div class="field"><div class="lab">Tiếng Việt</div><div class="val">${s.tv??'—'} · ${s.tvBand||''}</div></div>
+    <div class="field"><div class="lab">Toán</div><div class="val">${s.toan??'—'} · ${s.toanBand||''}</div></div>
+    <div class="field"><div class="lab">Điểm TB</div><div class="val">${s.tb??'—'}</div></div>
+    <div class="field"><div class="lab">Trạng thái</div><div class="val">${s.dat2?'Đạt cả 2 môn':s.yeu2?'Yếu cả 2 môn':s.lechToan?'Lệch Toán':s.lechTV?'Lệch TV':s.tv==null?'Vắng/HSKT':'Khác'}</div></div>
+    ${s.ns?`<div class="field"><div class="lab">Ngày sinh</div><div class="val">${s.ns}</div></div>`:''}
+    ${s.note?`<div class="field"><div class="lab">Ghi chú</div><div class="val">${s.note}</div></div>`:''}
+    <button type="button" class="close-m" id="closeM">Đóng</button>`;
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('closeM').onclick=()=>document.getElementById('overlay').classList.remove('show');
+}
+document.getElementById('overlay').onclick=e=>{if(e.target.id==='overlay') e.currentTarget.classList.remove('show')};
+
+function fillFilters(){
+  const sites=[...new Set(STUDENTS.map(s=>s.site))].sort((a,b)=>SITE_ORDER.indexOf(a)-SITE_ORDER.indexOf(b));
+  const fs=document.getElementById('fSite');
+  fs.innerHTML='<option value="all">Tất cả điểm trường</option>'+sites.map(s=>`<option value="${s}">${s}</option>`).join('');
+  const fl=document.getElementById('fLop');
+  fl.innerHTML='<option value="all">Tất cả lớp</option>'+LOP_ORDER.map(l=>`<option value="${l}">${l}</option>`).join('');
+}
+function apply(){
+  const list=getFiltered();
+  const sc=scored(list);
+  document.getElementById('filterInsight').textContent=
+    `${list.length} HS (có điểm ${sc.length}) · Đạt 2M ${sc.filter(s=>s.dat2).length} · Yếu kép ${sc.filter(s=>s.yeu2).length}`;
+  renderKPI(list); renderCharts(list); renderRank(list); renderMatrix(list); renderList(list);
+}
+
+function on(id,ev,fn){const el=document.getElementById(id); if(el) el.addEventListener(ev,fn)}
+on('fSite','change',e=>{state.site=e.target.value;state.page=1;apply()});
+on('fLop','change',e=>{state.lop=e.target.value;state.page=1;apply()});
+on('fRisk','change',e=>{state.risk=e.target.value;state.page=1;apply()});
+on('fSort','change',e=>{state.sort=e.target.value;state.page=1;apply()});
+on('fSearch','input',e=>{state.search=e.target.value.trim();state.page=1;apply()});
+on('btnReset','click',()=>{
+  state={site:'all',lop:'all',risk:'all',sort:'tb-desc',search:'',page:1};
+  ['fSite','fLop','fRisk','fSort'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=id==='fSort'?'tb-desc':'all'});
+  document.getElementById('fSearch').value=''; apply();
+});
+document.querySelectorAll('.sec-toggle').forEach(btn=>{
+  btn.onclick=e=>{e.stopPropagation();btn.closest('.section').classList.toggle('collapsed')};
+});
+on('btnMaster','click',()=>{
+  const secs=[...document.querySelectorAll('.section')];
+  const anyOpen=secs.some(s=>!s.classList.contains('collapsed'));
+  secs.forEach(s=>s.classList.toggle('collapsed',anyOpen));
+});
+
+// Export
+on('btnExport','click',()=>{
+  document.getElementById('exportHint').textContent=getFiltered().length+' HS theo bộ lọc';
+  document.getElementById('exportSheet').classList.add('show');
+});
+on('btnExportClose','click',()=>document.getElementById('exportSheet').classList.remove('show'));
+on('exportSheet','click',e=>{if(e.target.id==='exportSheet') document.getElementById('exportSheet').classList.remove('show')});
+document.getElementById('exportPanel').onclick=e=>e.stopPropagation();
+
+async function exportExcel(){
+  const rows=getFiltered();
+  if(typeof ExcelJS==='undefined'){alert('Chưa tải ExcelJS');return}
+  const wb=new ExcelJS.Workbook();
+  const ws=wb.addWorksheet('Phổ điểm',{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1}});
+  ws.mergeCells('A1:H1'); ws.getCell('A1').value='PHỔ ĐIỂM THI THỬ HK1 – KHỐI 5 – TH YÊN THỦY';
+  ws.getCell('A1').font={name:'Times New Roman',size:14,bold:true};
+  ws.getCell('A1').alignment={horizontal:'center'};
+  ws.mergeCells('A2:H2'); ws.getCell('A2').value='Bộ lọc · '+rows.length+' HS · Thìn Đỗ 0888819957';
+  ws.getCell('A2').font={name:'Times New Roman',size:10};
+  ws.getCell('A2').alignment={horizontal:'center'};
+  const headers=['STT','Họ và tên','Lớp','Điểm trường','SBD','TV','Toán','TB'];
+  const hr=ws.addRow(headers);
+  hr.eachCell(c=>{c.font={name:'Times New Roman',size:10,bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFB6E3EA'}};
+    c.border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}};c.alignment={horizontal:'center'}});
+  rows.forEach((s,i)=>{
+    const row=ws.addRow([i+1,s.ten,s.lop,s.site,s.sbd,s.tv,s.toan,s.tb]);
+    row.eachCell(c=>{c.font={name:'Times New Roman',size:9};
+      c.border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}}});
+  });
+  ws.columns=[{width:5},{width:22},{width:8},{width:14},{width:10},{width:6},{width:6},{width:6}];
+  const buf=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='PhoDiem_Khoi5_HK1.xlsx'; a.click();
+  document.getElementById('exportSheet').classList.remove('show');
+}
+function buildPrintHtml(rows){
+  const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const trs=rows.map((s,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(s.ten)}</td><td style="text-align:center">${esc(s.lop)}</td><td>${esc(s.site)}</td><td style="text-align:center">${s.tv??'—'}</td><td style="text-align:center">${s.toan??'—'}</td><td style="text-align:center">${s.tb??'—'}</td></tr>`).join('');
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"/><title>Phổ điểm</title>
+<style>@page{size:A4 landscape;margin:10mm}body{font-family:'Times New Roman',serif;font-size:10pt;color:#111;margin:0;padding:8px}
+h1{text-align:center;font-size:14pt;margin:0 0 4px}h2{text-align:center;font-size:11pt;margin:0 0 8px;font-weight:normal}
+table{width:100%;border-collapse:collapse}th,td{border:0.7pt solid #111;padding:3px 4px;font-size:9pt}
+th{background:#d9eef2;font-weight:bold;text-align:center}tr:nth-child(even) td{background:#f5f9fa}
+.foot{margin-top:8px;font-size:9pt;display:flex;justify-content:space-between}
+.sci-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+@media(min-width:640px){.sci-strip{grid-template-columns:repeat(4,1fr)}}
+.sci-item{padding:10px;text-align:center}
+.sci-item .lab{font-size:.58rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.sci-item .val{font-size:.95rem;font-weight:850;margin-top:3px;color:#e8f4ff}
+.chart-grid-3{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:720px){.chart-grid-3{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.chart-grid-3{grid-template-columns:1fr 1fr 1fr}}
+
+</style></head><body>
+<h1>PHỔ ĐIỂM THI THỬ CUỐI HK1 – KHỐI 5</h1>
+<h2>Trường Tiểu học Yên Thủy · 2026–2027 · ${rows.length} HS</h2>
+<table><thead><tr><th>STT</th><th>Họ và tên</th><th>Lớp</th><th>Điểm trường</th><th>TV</th><th>Toán</th><th>TB</th></tr></thead>
+<tbody>${trs}</tbody></table>
+<div class="foot"><span>Thìn Đỗ · 0888819957</span><span>A4 ngang · Times New Roman</span></div>
+</body></html>`;
+}
+function exportPdf(){
+  const rows=getFiltered();
+  const frame=document.getElementById('printFrame');
+  const htmlDoc=buildPrintHtml(rows);
+  try{ frame.srcdoc=htmlDoc; }catch(e){
+    const doc=frame.contentDocument; doc.open(); doc.write(htmlDoc); doc.close();
+  }
+  document.getElementById('printFrameWrap').classList.add('show');
+  document.getElementById('exportSheet').classList.remove('show');
+}
+on('btnXls','click',exportExcel);
+on('btnPdf','click',exportPdf);
+on('btnPrintNow','click',()=>{try{document.getElementById('printFrame').contentWindow.print()}catch(e){window.print()}});
+on('btnPrintClose','click',()=>document.getElementById('printFrameWrap').classList.remove('show'));
+
+fillFilters(); apply();
+</script>
+</body>
+</html>
